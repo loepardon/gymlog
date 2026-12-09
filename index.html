@@ -42,6 +42,7 @@ textarea{padding:10px;min-height:96px}
 .lgb{flex:1;width:100%;max-width:440px;margin:0 auto;padding:18px 20px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box;display:flex;flex-direction:column;gap:10px}
 .lgb ul{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:8px}.lgb li{background:#161a35;border:1px solid #272c4c;border-radius:12px;padding:10px 12px;font-size:15px}
 .lgskip{color:#9aa1c7!important;border:none!important;min-height:44px;width:100%}.lgn{font-size:12px;text-align:center;margin:0;color:#9aa1c7}
+.spwk{display:grid;grid-template-columns:1fr 1fr;gap:6px}.spwk div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;display:flex;gap:8px;font-size:14px}.spwk b{width:34px}.spwk span{opacity:.85}
 </style></head><body>
 
 <style>
@@ -1104,7 +1105,7 @@ function vProgress(){
 
 function vPlan(){
   const P=S.plan;
-  let h='<button class="gp" style="margin-bottom:10px" data-act="planback">‹ Back to Gym</button><h1>Weekly plan</h1><div class="mut" style="margin-top:6px">Pick what each day is. Progress rule: when every set hits the top of the rep range, add 2.5 kg.</div><div class="card">';
+  let h='<button class="gp" style="margin-bottom:10px" data-act="planback">‹ Back to Gym</button><h1>Weekly plan</h1><button class="gp" style="margin-top:8px" data-act="spopen">🔁 Change split</button><div class="mut" style="margin-top:6px">Pick what each day is. Progress rule: when every set hits the top of the rep range, add 2.5 kg.</div><div class="card">';
   [1,2,3,4,5,6,0].forEach(i=>{h+='<div class="day"><b>'+DOW[i]+'</b><select data-act="wday" data-i="'+i+'" aria-label="'+DOW[i]+'">'+['rest','sport',...Object.keys(P.workouts)].map(k=>'<option value="'+k+'"'+(P.week[i]===k?' selected':'')+'>'+esc(wName(k))+'</option>').join('')+'</select></div>'});
   h+='<label class="fl" style="margin-top:10px">Sport name<input id="spname" value="'+esc(P.sportName||'')+'" placeholder="Badminton, football…"></label></div><h2>Workouts</h2>';
   Object.entries(P.workouts).forEach(([id,w])=>{
@@ -1117,12 +1118,25 @@ function vPlan(){
   return h;
 }
 
+let spSh=null;
+function curSplit(){const P=S.plan;if(!P)return null;if(P.split&&SPLITS[P.split])return P.split;const ks=Object.keys(P.workouts).sort().join();for(const [k,sp] of Object.entries(SPLITS))if([...new Set(sp.w)].sort().join()===ks)return k;return null}
+function openSplit(){const P=S.plan;spSh={split:curSplit()||'bro',sport:[0,1,2,3,4,5,6].filter(i=>P.week[i]==='sport'),sportName:P.sportName||'Badminton',confirm:false};render()}
+function vSplitSheet(){
+  if(!spSh)return '';const cur=curSplit(),pv=buildPlan(spSh);
+  return '<div class="shbg" data-act="spclose"></div><div class="sheet" role="dialog" aria-label="Change split"><div class="grab"></div><div class="hd"><h2>Change split</h2><button class="ghost nf" data-act="spclose" aria-label="Close">✕</button></div>'+
+  Object.entries(SPLITS).map(([k,sp])=>'<button class="split'+(spSh.split===k?' on':'')+'" data-act="spk" data-k="'+k+'"><b>'+sp.name+(cur===k?' · current':'')+'</b><span>'+sp.sub+'</span></button>').join('')+
+  '<div class="sl">Sport days</div><div class="chips daychips">'+[1,2,3,4,5,6,0].map(i=>'<button data-act="spd" data-i="'+i+'"'+(spSh.sport.includes(i)?' class="on"':'')+'>'+DOW[i]+'</button>').join('')+'</div>'+
+  '<div class="sl">Your new week</div><div class="spwk">'+[1,2,3,4,5,6,0].map(i=>'<div><b>'+DOW[i]+'</b><span>'+esc(pv.week[i]==='rest'?'Rest':pv.week[i]==='sport'?(spSh.sportName||'Sport'):pv.workouts[pv.week[i]].name)+'</span></div>').join('')+'</div>'+
+  '<div class="mut" style="margin-top:10px">This replaces your current workouts and days. Your history, weights, food and photos stay.</div>'+
+  '<button class="fin '+(spSh.confirm?'acc':'pri')+'" style="margin-top:12px" data-act="spgo">'+(spSh.confirm?'Tap again to replace my plan':'Use this split')+'</button></div>';
+}
 function vMe(){
   const mem='<div class="card memc"><div class="row"><div><b>PUSH '+(isPro()?'Pro '+PB:'Free')+'</b><div class="mut">'+(isPro()?'Pro is free to try during the beta. AI features are coming soon.':'Switch to Pro below to try every feature free during the beta.')+'</div></div><button class="pri nf" data-act="paywall">See plans</button></div>'+
    '<div class="mut" style="margin-top:10px;font-size:13px">Beta: try Pro for free</div><div class="thm" style="grid-template-columns:1fr 1fr;margin-top:6px"><button data-act="tier" data-t="free"'+(!isPro()?' class="on"':'')+'>Free</button><button data-act="tier" data-t="pro"'+(isPro()?' class="on"':'')+'>Pro (free beta)</button></div></div>';
   const p=S.profile,T=targets();
   let h='<h1>Me</h1>'+vAcct()+mem+'<div class="card"><div class="grid2"><label class="fl">Name<input id="pn" value="'+esc(p.name||'')+'"></label><label class="fl">Sex<select id="ps"><option value="m"'+(p.sex!=='f'?' selected':'')+'>Male</option><option value="f"'+(p.sex==='f'?' selected':'')+'>Female</option></select></label>'+
    '<label class="fl">Age<input id="pa" type="number" inputmode="numeric" value="'+p.age+'"></label><label class="fl">Height, cm<input id="ph" type="number" inputmode="decimal" value="'+p.height+'"></label><label class="fl">Goal weight, kg<input id="pg" type="number" inputmode="decimal" value="'+p.goal+'"></label></div><button class="pri" style="margin-top:10px;width:100%" data-act="saveprof">Save profile</button></div>';
+  {const cs=curSplit();h+='<h2>Workout split</h2><div class="card"><div class="row"><div><b>'+(cs?SPLITS[cs].name:'Custom plan')+'</b><div class="mut">'+(cs?SPLITS[cs].sub:'Your own workouts')+'</div></div><button class="pri nf" data-act="spopen">Change</button></div></div>'}
   h+='<h2>Daily targets</h2><div class="card"><div class="mut">'+(S.tg?'Your own numbers.':'Worked out from your weight, height, age and goal.')+'</div><div class="grid2" style="margin-top:8px;grid-template-columns:repeat(4,minmax(0,1fr))"><label class="fl">kcal<input id="tk" type="number" value="'+T.kcal+'"></label><label class="fl">Protein<input id="tp" type="number" value="'+T.p+'"></label><label class="fl">Carbs<input id="tc" type="number" value="'+T.c+'"></label><label class="fl">Fat<input id="tf" type="number" value="'+T.f+'"></label></div><label class="fl" style="margin-top:8px">Added sugar limit, g<input id="tsu" type="number" value="'+T.as+'"></label><div class="row" style="margin-top:10px"><button class="pri" data-act="savetg">Use these</button>'+(S.tg?'<button data-act="autotg">Back to automatic</button>':'')+'</div></div>';
   const th=S.theme||'auto';
   h+='<h2>Appearance</h2><div class="card"><div class="thm">'+[['light','☀️','Light'],['dark','🌙','Dark'],['auto','⚙️','Auto']].map(([k,ic,l])=>'<button data-act="theme" data-t="'+k+'"'+(th===k?' class="on"':'')+'><span>'+ic+'</span>'+l+'</button>').join('')+'</div><div class="mut" style="margin-top:8px">'+(th==='auto'?'Follows your phone\'s light or dark setting.':th==='dark'?'Always dark.':'Always light.')+'</div></div>';
@@ -1142,12 +1156,12 @@ function vOnboard(){
   '<button class="fin pri" style="margin:24px 0 40px" data-act="obgo">Build my plan</button></div></div>';
 }
 function readOb(){const g=id=>$(id)?$(id).value:'';Object.assign(ob,{name:g('#on'),sex:g('#os'),age:g('#oa'),height:g('#oh'),weight:g('#ow'),goal:g('#og')});if($('#osn'))ob.sportName=$('#osn').value}
-function buildPlan(){
-  const sp=SPLITS[ob.split],sport=new Set(ob.sport);let avail=sp.days.every(d=>!sport.has(d))?sp.days.slice():[1,2,3,4,5,6,0].filter(d=>!sport.has(d)).slice(0,sp.w.length);
+function buildPlan(o){o=o||ob;
+  const sp=SPLITS[o.split],sport=new Set(o.sport);let avail=sp.days.every(d=>!sport.has(d))?sp.days.slice():[1,2,3,4,5,6,0].filter(d=>!sport.has(d)).slice(0,sp.w.length);
   avail.sort((a,b)=>((a+6)%7)-((b+6)%7));
   const week=Array(7).fill('rest'),workouts={};sport.forEach(d=>week[d]='sport');
   sp.w.forEach((t,i)=>{if(avail[i]===undefined)return;week[avail[i]]=t;if(!workouts[t])workouts[t]={name:TPL[t][0],ex:TPL[t][1].map(mkEx)}});
-  return {week,workouts,sportName:ob.sport.length?(ob.sportName||'Sport'):'Sport'};
+  return {week,workouts,split:o.split,sportName:o.sport.length?(o.sportName||'Sport'):'Sport'};
 }
 
 
@@ -1272,8 +1286,8 @@ function render(){
   if(needLogin()){app.innerHTML=vLogin();document.querySelector('nav').style.display='none';return}
   if(!S.profile||!S.plan){app.innerHTML=vOnboard();document.querySelector('nav').style.display='none';return}
   document.querySelector('nav').style.display='';
-  app.innerHTML=({today:vToday,body:vBody,food:vFood,progress:vProgress,plan:vPlan,me:vMe})[tab]()+vPicker()+vAddSheet()+vPay();
-  if(anim){app.classList.remove('a-push','a-pop','a-fl','a-fr');void app.offsetWidth;app.classList.add('a-'+anim);anim=''}document.body.style.overflow=pk||addSh||payOpen?'hidden':'';
+  app.innerHTML=({today:vToday,body:vBody,food:vFood,progress:vProgress,plan:vPlan,me:vMe})[tab]()+vPicker()+vAddSheet()+vPay()+vSplitSheet();
+  if(anim){app.classList.remove('a-push','a-pop','a-fl','a-fr');void app.offsetWidth;app.classList.add('a-'+anim);anim=''}document.body.style.overflow=pk||addSh||payOpen||spSh?'hidden':'';
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   attachSort();
 }
@@ -1362,6 +1376,12 @@ document.addEventListener('click',ev=>{
   if(a==='fscancel'){fsPend=null;fsErr='';render();return}
   if(a==='fsadd'){const day=dayOf(foodDate),n=fsPend.length;fsPend.forEach(x=>day.food.push({meal,name:x.name,qty:x.qty+(x.fx!==1?' × '+x.fx:''),kcal:Math.round(x.kcal*x.fx),p:r1(x.p*x.fx),c:r1(x.c*x.fx),f:r1(x.f*x.fx),sf:r1(x.sf*x.fx),tf:r1(x.tf*x.fx),as:r1(x.as*x.fx),ai:1}));fsPend=null;touch(foodDate);render();toast('Added '+n+' item'+(n>1?'s':''));return}
   if(a==='paywall'){payOpen=true;render();return}
+  if(a==='spopen'){openSplit();return}
+  if(a==='spclose'){spSh=null;render();return}
+  if(a==='spk'){spSh.split=b.dataset.k;spSh.confirm=false;render();return}
+  if(a==='spd'){const i=+b.dataset.i;spSh.sport=spSh.sport.includes(i)?spSh.sport.filter(x=>x!==i):[...spSh.sport,i];spSh.confirm=false;render();return}
+  if(a==='spgo'){if(!spSh.confirm){spSh.confirm=true;render();return}
+    S.plan=buildPlan(spSh);spSh=null;planOpen=null;touch('me');tab='today';location.hash='today';anim='fl';render();scrollTo(0,0);toast('New split ready');return}
   if(a==='payclose'){payOpen=false;render();return}
   if(a==='paypick'){payPick=b.dataset.k;render();return}
   if(a==='paybuy'){toast('Paid plans open soon. Turn on Pro (free beta) in Me.');return}
@@ -1457,7 +1477,7 @@ document.addEventListener('click',ev=>{
     S.profile={name:ob.name.trim(),sex:ob.sex||'m',age:parseInt(ob.age)||28,height:h,weight:w,goal:num(ob.goal)||w};S.plan=buildPlan();
     const day=dayOf(today());if(!day.weight)day.weight=w;touch(today());touch('me');tab='today';location.hash='today';render();scrollTo(0,0);toast('Plan ready');return}
 });
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&(pk||addSh||payOpen)){pk=null;addSh=null;payOpen=false;render()}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&(pk||addSh||payOpen||spSh)){pk=null;addSh=null;payOpen=false;spSh=null;render()}});
 window.addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t!==tab&&['today','body','food','progress','plan','me'].includes(t)){tab=t;render()}});
 document.body.insertAdjacentHTML('afterbegin',DEFS);
 render();
