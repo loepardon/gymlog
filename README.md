@@ -1,4 +1,4 @@
-# Gym Log (web beta)
+# PUSH (web beta)
 
 Workout cards, food and body tracker with XP, streaks and weekly progress photos.
 Runs fully in the browser, works offline, and can be added to the home screen like an app.

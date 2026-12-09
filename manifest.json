@@ -1,6 +1,6 @@
 {
-  "name": "Gym Log",
-  "short_name": "Gym Log",
+  "name": "PUSH",
+  "short_name": "PUSH",
   "description": "Workout cards, food and body tracker with XP, streaks and progress photos.",
   "start_url": "./",
   "scope": "./",

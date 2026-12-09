@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Gym Log</title>
+<title>PUSH</title>
 <meta name="theme-color" content="#2340e6">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Gym Log">
-<meta name="description" content="Gym Log: workout cards, food and body tracker with XP, streaks and progress photos.">
+<meta name="apple-mobile-web-app-title" content="PUSH">
+<meta name="description" content="PUSH: workout cards, food and body tracker with XP, streaks and progress photos.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
 <style>
 /* VOICE: a coach's logbook, direct and numeric
@@ -465,7 +465,7 @@ const GBTN='<button class="gbtn" data-act="gsign"><svg viewBox="0 0 48 48" width
 const wasSigned=()=>{try{return localStorage.getItem('gl_signed')==='1'}catch(e){return false}};
 function needLogin(){return !!FBCFG.apiKey&&!fbUser&&!S.noLogin&&!wasSigned()}
 function vLogin(){
-  return '<div class="lg"><div class="lgh"><img src="img/push.jpg" alt=""><div class="lgs"></div><div class="lgt"><img class="lgi" src="icon-192.png" alt=""><h1>Gym Log</h1><p>Train · Eat · Track · Level up</p></div></div>'+
+  return '<div class="lg"><div class="lgh"><img src="img/push.jpg" alt=""><div class="lgs"></div><div class="lgt"><img class="lgi" src="icon-192.png" alt=""><h1>PUSH</h1><p>Train · Eat · Track · Level up</p></div></div>'+
   '<div class="lgb"><ul><li>🏋️ Log every set and beat your last workout</li><li>🍽️ Track calories, protein, fat and sugar</li><li>⚖️ Weight and weekly progress photos</li><li>☁️ Saved to your Google account, on any phone</li></ul>'+
   GBTN+'<button class="ghost lgskip" data-act="skiplogin">Continue without signing in</button>'+
   '<p class="mut lgn">We only use your Google name and email to save your data. Nobody else can see it.</p></div></div>';
@@ -1118,7 +1118,7 @@ function vPlan(){
 }
 
 function vMe(){
-  const mem='<div class="card memc"><div class="row"><div><b>Gym Log '+(isPro()?'Pro '+PB:'Free')+'</b><div class="mut">'+(isPro()?'Pro is free to try during the beta. AI features are coming soon.':'Switch to Pro below to try every feature free during the beta.')+'</div></div><button class="pri nf" data-act="paywall">See plans</button></div>'+
+  const mem='<div class="card memc"><div class="row"><div><b>PUSH '+(isPro()?'Pro '+PB:'Free')+'</b><div class="mut">'+(isPro()?'Pro is free to try during the beta. AI features are coming soon.':'Switch to Pro below to try every feature free during the beta.')+'</div></div><button class="pri nf" data-act="paywall">See plans</button></div>'+
    '<div class="mut" style="margin-top:10px;font-size:13px">Beta: try Pro for free</div><div class="thm" style="grid-template-columns:1fr 1fr;margin-top:6px"><button data-act="tier" data-t="free"'+(!isPro()?' class="on"':'')+'>Free</button><button data-act="tier" data-t="pro"'+(isPro()?' class="on"':'')+'>Pro (free beta)</button></div></div>';
   const p=S.profile,T=targets();
   let h='<h1>Me</h1>'+vAcct()+mem+'<div class="card"><div class="grid2"><label class="fl">Name<input id="pn" value="'+esc(p.name||'')+'"></label><label class="fl">Sex<select id="ps"><option value="m"'+(p.sex!=='f'?' selected':'')+'>Male</option><option value="f"'+(p.sex==='f'?' selected':'')+'>Female</option></select></label>'+
@@ -1132,7 +1132,7 @@ function vMe(){
 }
 
 function vOnboard(){
-  return '<div class="ob"><div class="top"><h1>Gym Log</h1><p>Set up in a minute. You can change everything later.</p></div><div class="wrap">'+
+  return '<div class="ob"><div class="top"><h1>PUSH</h1><p>Set up in a minute. You can change everything later.</p></div><div class="wrap">'+
   '<h2>About you</h2><div class="grid2"><label class="fl">Name<input id="on" placeholder="Optional" value="'+esc(ob.name||'')+'"></label><label class="fl">Sex<select id="os"><option value="m">Male</option><option value="f"'+(ob.sex==='f'?' selected':'')+'>Female</option></select></label>'+
   '<label class="fl">Age<input id="oa" type="number" inputmode="numeric" placeholder="28" value="'+esc(ob.age||'')+'"></label><label class="fl">Height, cm<input id="oh" type="number" inputmode="decimal" placeholder="170" value="'+esc(ob.height||'')+'"></label>'+
   '<label class="fl">Weight, kg<input id="ow" type="number" inputmode="decimal" placeholder="72" value="'+esc(ob.weight||'')+'"></label><label class="fl">Goal weight, kg<input id="og" type="number" inputmode="decimal" placeholder="68" value="'+esc(ob.goal||'')+'"></label></div>'+
@@ -1256,7 +1256,7 @@ const LOCK={scan:['🔍','Food scan','Snap your plate or type it, get calories, 
 function locked(k){const L=LOCK[k];return '<div class="card lockc"><div class="row"><span class="lki">'+L[0]+'</span><div><b>'+L[1]+' '+PB+'</b><div class="mut">'+L[2]+'</div></div></div><button class="fin pri" data-act="paywall">🔒 Unlock with Pro</button></div>'}
 function vPay(){if(!payOpen)return '';
   const P=[['month','Monthly','₹99','per month',''],['year','Yearly','₹699','₹58 a month','Best value · save 41%'],['life','Lifetime','₹1,499','one payment','Early-user price']];
-  return '<div class="shbg" data-act="payclose"></div><div class="sheet pay" role="dialog" aria-label="Gym Log Pro"><div class="grab"></div><div class="hd"><h2>Gym Log <span class="probadge big">PRO</span></h2><button class="ghost nf" data-act="payclose" aria-label="Close">✕</button></div>'+
+  return '<div class="shbg" data-act="payclose"></div><div class="sheet pay" role="dialog" aria-label="PUSH Pro"><div class="grab"></div><div class="hd"><h2>PUSH <span class="probadge big">PRO</span></h2><button class="ghost nf" data-act="payclose" aria-label="Close">✕</button></div>'+
    '<div class="payh"><img alt="" src="img/push.jpg"><div><b>Train smarter. Eat smarter.</b><div class="mut">AI that reads your plate, your body and your week.</div></div></div>'+
    '<div class="payf">'+Object.values(LOCK).map(L=>'<div><span>'+L[0]+'</span><div><b>'+L[1]+'</b><div class="mut">'+L[2]+'</div></div></div>').join('')+'<div><span>🚫</span><div><b>No ads</b><div class="mut">Nothing between you and your sets.</div></div></div></div>'+
    '<div class="payp">'+P.map(([k,n,pr,sub,tag])=>'<button class="pp'+(payPick===k?' on':'')+'" data-act="paypick" data-k="'+k+'">'+(tag?'<span class="ppt">'+tag+'</span>':'')+'<b>'+n+'</b><span class="ppr">'+pr+'</span><small>'+sub+'</small></button>').join('')+'</div>'+
