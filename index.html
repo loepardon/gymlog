@@ -240,7 +240,8 @@ textarea{padding:10px;min-height:96px}
 #timer{position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:6;display:none;font:800 26px "Barlow Condensed",sans-serif;padding:0 18px;min-height:56px;border-radius:28px;box-shadow:0 8px 22px rgba(255,90,54,.35)}
 #timer small{font:600 12px Barlow;margin-left:6px;opacity:.85}
 #toast{pointer-events:none;position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;display:none;z-index:9;max-width:90vw}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}nav button[hidden]{display:none}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);grid-auto-flow:column;grid-auto-columns:1fr;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav:has(button[hidden]){grid-template-columns:none}nav button[hidden]{display:none}
 nav button{border:0;background:none;color:var(--mut);font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 2px}
 nav button.on{color:var(--blue);background:none}
 nav .nimg{width:30px;height:30px;border-radius:50%;object-fit:cover;opacity:.6;box-shadow:0 0 0 1.5px var(--line);transition:opacity .15s,box-shadow .15s}nav button.on .nimg{opacity:1;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--blue)}
@@ -248,9 +249,9 @@ nav .nimg{width:30px;height:30px;border-radius:50%;object-fit:cover;opacity:.6;b
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="hot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a5c"/><stop offset="1" stop-color="#e5341c"/></linearGradient></defs></svg><button id="timer" class="acc" aria-live="polite"></button><div id="toast" role="status"></div>
 <nav aria-label="Sections">
 <button data-tab="today"><img class="nimg" alt="" src="img/i/tab-workout.jpg">Gym</button>
-<button data-tab="food"><img class="nimg" alt="" src="img/i/tab-food.jpg">Food</button>
-<button data-tab="body"><img class="nimg" alt="" src="img/i/tab-plan.jpg">Body</button>
-<button data-tab="progress"><img class="nimg" alt="" src="img/i/tab-progress.jpg">Progress</button>
+<button data-tab="food" hidden><img class="nimg" alt="" src="img/i/tab-food.jpg">Food</button>
+<button data-tab="body" hidden><img class="nimg" alt="" src="img/i/tab-plan.jpg">Body</button>
+<button data-tab="progress" hidden><img class="nimg" alt="" src="img/i/tab-progress.jpg">Progress</button>
 <button data-tab="plan" hidden><img class="nimg" alt="" src="img/i/tab-plan.jpg">Plan</button>
 <button data-tab="me"><img class="nimg" alt="" src="img/i/tab-me.jpg">Me</button>
 </nav>
@@ -1279,7 +1280,9 @@ function vPay(){if(!payOpen)return '';
    '<div class="row" style="justify-content:center;margin-top:8px"><button class="ghost nf" style="font-size:13px" data-act="payrestore">Restore purchase</button></div>'+
    '<div class="mut" style="font-size:12px;margin-top:4px;text-align:center">Beta: paid plans are not open yet. Turn on the free Pro preview in Me.</div></div>'}
 
+const HIDE_TABS=['food','body','progress'];/* hidden for now: remove a name to show that tab again */
 function render(){
+  if(HIDE_TABS.includes(tab)){tab='today';location.hash='today'}
   applyTheme();if(phPlay&&tab!=='body')phStop();
   obs.forEach(o=>o.disconnect());obs=[];
   const app=$('#app');
