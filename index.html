@@ -32,6 +32,8 @@ textarea{padding:10px;min-height:96px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.row>.nf{flex:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;background:#fff!important;color:#1f1f1f!important;border:1px solid #dadce0!important;border-radius:12px;font-weight:600;font-size:15px}
+.acct .row>div:first-child{display:flex;align-items:center;gap:10px;min-width:0}.acct .av{width:40px;height:40px;border-radius:50%;flex:none}
 </style></head><body>
 
 <style>
@@ -412,10 +414,10 @@ async function flush(){
   catch(e){}
   writing=false;if(dirty.size)setTimeout(flush,1500);
 }
-(async()=>{try{
-  if(!window.claude||typeof claude.use!=='function')return;
-  const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return;
-  const id=await u.id();if(!id)return;db=d;uid=id;
+/* ---------- account: Google sign-in (Firebase) ---------- */
+const FBCFG={apiKey:'AIzaSyA2DVF28nMgC979OF3oqHeDL65JvaDBPXw',authDomain:'gymlog-dec2b.firebaseapp.com',projectId:'gymlog-dec2b',storageBucket:'gymlog-dec2b.firebasestorage.app',messagingSenderId:'627857082507',appId:'1:627857082507:web:b6fdc6e48f420210c52c8e'};
+let fbUser=null,fbOK=false;
+async function cloudPull(){
   const snap=await db.collection('data/users/'+uid).get();
   const seen=new Set();
   for(const ds of snap.docs){const v=ds.data(),k=ds.id;
@@ -427,7 +429,36 @@ async function flush(){
       if(!cur||(v.updated||0)>(cur.updated||0))S.days[dt]=JSON.parse(JSON.stringify(v));else if((cur.updated||0)>(v.updated||0))dirty.add(dt)}}
   if(!(snap.metadata&&snap.metadata.fromCache)){for(const pk in PH)if(PH[pk]&&!seen.has('p'+pk))dirty.add('p'+pk);if(S.profile&&!seen.has('me'))dirty.add('me');for(const k in S.days)if(S.days[k].updated&&!seen.has(k))dirty.add(k)}
   LSsave();render();flush();
+}
+const loadJS=src=>new Promise((r,j)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=j;document.head.appendChild(s)});
+async function loadFB(){const b='https://www.gstatic.com/firebasejs/10.14.1/';await loadJS(b+'firebase-app-compat.js');await Promise.all([loadJS(b+'firebase-auth-compat.js'),loadJS(b+'firebase-firestore-compat.js')])}
+(async()=>{try{
+  if(window.claude&&typeof claude.use==='function'){
+    const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return;
+    const id=await u.id();if(!id)return;db=d;uid=id;await cloudPull();return}
+  if(!FBCFG.apiKey)return;
+  await loadFB();firebase.initializeApp(FBCFG);fbOK=true;
+  firebase.auth().getRedirectResult().catch(e=>toast('Sign-in failed: '+(e.code||e.message)));
+  firebase.auth().onAuthStateChanged(async u=>{fbUser=u;
+    if(u){db=firebase.firestore();uid=u.uid;try{await cloudPull()}catch(e){toast('Could not sync: '+(e.code||e.message))}}
+    else{db=null;uid=null}
+    render()});
+  render();
 }catch(e){}})();
+async function gSignIn(){
+  if(!window.firebase||!fbOK){toast(navigator.onLine?'Sign-in is loading, try again':'Connect to the internet to sign in');return}
+  const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+  try{await firebase.auth().signInWithPopup(p)}
+  catch(e){const c=e.code||'';
+    if(/popup-blocked|operation-not-supported|web-storage-unsupported/.test(c)){try{await firebase.auth().signInWithRedirect(p)}catch(x){toast('Sign-in failed: '+(x.code||x.message))}}
+    else if(!/popup-closed-by-user|cancelled-popup-request/.test(c))toast('Sign-in failed: '+(c||e.message))}
+}
+const GBTN='<button class="gbtn" data-act="gsign"><svg viewBox="0 0 48 48" width="20" height="20"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>';
+function vAcct(){
+  if(!FBCFG.apiKey)return '';
+  if(fbUser)return '<div class="card acct"><div class="row"><div>'+(fbUser.photoURL?'<img class="av" src="'+esc(fbUser.photoURL)+'" referrerpolicy="no-referrer">':'')+'<div><b>'+esc(fbUser.displayName||'Signed in')+'</b><div class="mut">'+esc(fbUser.email||'')+' · synced ☁️</div></div></div><button class="ghost nf" data-act="gout">Sign out</button></div></div>';
+  return '<div class="card acct"><b>Save to your Google account</b><div class="mut" style="margin:4px 0 10px">Sign in to back up your workouts, food and weight, and use them on any phone.</div>'+GBTN+'</div>';
+}
 
 /* ---------- helpers ---------- */
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2400)};
@@ -1074,7 +1105,7 @@ function vMe(){
   const mem='<div class="card memc"><div class="row"><div><b>Gym Log '+(isPro()?'Pro '+PB:'Free')+'</b><div class="mut">'+(isPro()?'Pro is free to try during the beta. AI features are coming soon.':'Switch to Pro below to try every feature free during the beta.')+'</div></div><button class="pri nf" data-act="paywall">See plans</button></div>'+
    '<div class="mut" style="margin-top:10px;font-size:13px">Beta: try Pro for free</div><div class="thm" style="grid-template-columns:1fr 1fr;margin-top:6px"><button data-act="tier" data-t="free"'+(!isPro()?' class="on"':'')+'>Free</button><button data-act="tier" data-t="pro"'+(isPro()?' class="on"':'')+'>Pro (free beta)</button></div></div>';
   const p=S.profile,T=targets();
-  let h='<h1>Me</h1>'+mem+'<div class="card"><div class="grid2"><label class="fl">Name<input id="pn" value="'+esc(p.name||'')+'"></label><label class="fl">Sex<select id="ps"><option value="m"'+(p.sex!=='f'?' selected':'')+'>Male</option><option value="f"'+(p.sex==='f'?' selected':'')+'>Female</option></select></label>'+
+  let h='<h1>Me</h1>'+vAcct()+mem+'<div class="card"><div class="grid2"><label class="fl">Name<input id="pn" value="'+esc(p.name||'')+'"></label><label class="fl">Sex<select id="ps"><option value="m"'+(p.sex!=='f'?' selected':'')+'>Male</option><option value="f"'+(p.sex==='f'?' selected':'')+'>Female</option></select></label>'+
    '<label class="fl">Age<input id="pa" type="number" inputmode="numeric" value="'+p.age+'"></label><label class="fl">Height, cm<input id="ph" type="number" inputmode="decimal" value="'+p.height+'"></label><label class="fl">Goal weight, kg<input id="pg" type="number" inputmode="decimal" value="'+p.goal+'"></label></div><button class="pri" style="margin-top:10px;width:100%" data-act="saveprof">Save profile</button></div>';
   h+='<h2>Daily targets</h2><div class="card"><div class="mut">'+(S.tg?'Your own numbers.':'Worked out from your weight, height, age and goal.')+'</div><div class="grid2" style="margin-top:8px;grid-template-columns:repeat(4,minmax(0,1fr))"><label class="fl">kcal<input id="tk" type="number" value="'+T.kcal+'"></label><label class="fl">Protein<input id="tp" type="number" value="'+T.p+'"></label><label class="fl">Carbs<input id="tc" type="number" value="'+T.c+'"></label><label class="fl">Fat<input id="tf" type="number" value="'+T.f+'"></label></div><label class="fl" style="margin-top:8px">Added sugar limit, g<input id="tsu" type="number" value="'+T.as+'"></label><div class="row" style="margin-top:10px"><button class="pri" data-act="savetg">Use these</button>'+(S.tg?'<button data-act="autotg">Back to automatic</button>':'')+'</div></div>';
   const th=S.theme||'auto';
@@ -1085,7 +1116,7 @@ function vMe(){
 }
 
 function vOnboard(){
-  return '<div class="ob"><div class="top"><h1>Gym Log</h1><p>Set up in a minute. You can change everything later.</p></div><div class="wrap">'+
+  return '<div class="ob"><div class="top"><h1>Gym Log</h1><p>Set up in a minute. You can change everything later.</p></div><div class="wrap">'+(FBCFG.apiKey?'<div class="card acct" style="margin-top:14px"><b>Already use Gym Log?</b><div class="mut" style="margin:4px 0 10px">Sign in with Google to bring back your data, or fill in the form below to start fresh.</div>'+GBTN+'</div>':'')+
   '<h2>About you</h2><div class="grid2"><label class="fl">Name<input id="on" placeholder="Optional" value="'+esc(ob.name||'')+'"></label><label class="fl">Sex<select id="os"><option value="m">Male</option><option value="f"'+(ob.sex==='f'?' selected':'')+'>Female</option></select></label>'+
   '<label class="fl">Age<input id="oa" type="number" inputmode="numeric" placeholder="28" value="'+esc(ob.age||'')+'"></label><label class="fl">Height, cm<input id="oh" type="number" inputmode="decimal" placeholder="170" value="'+esc(ob.height||'')+'"></label>'+
   '<label class="fl">Weight, kg<input id="ow" type="number" inputmode="decimal" placeholder="72" value="'+esc(ob.weight||'')+'"></label><label class="fl">Goal weight, kg<input id="og" type="number" inputmode="decimal" placeholder="68" value="'+esc(ob.goal||'')+'"></label></div>'+
@@ -1392,6 +1423,8 @@ document.addEventListener('click',ev=>{
   if(a==='saveprof'){const p=S.profile;p.name=$('#pn').value.trim();p.sex=$('#ps').value;p.age=parseInt($('#pa').value)||p.age;p.height=num($('#ph').value)||p.height;p.goal=num($('#pg').value)||p.goal;touch('me');render();toast('Profile saved');return}
   if(a==='savetg'){S.tg={kcal:num($('#tk').value),p:num($('#tp').value),c:num($('#tc').value),f:num($('#tf').value),as:num($('#tsu').value)||25};touch('me');render();toast('Targets saved');return}
   if(a==='autotg'){S.tg=null;touch('me');render();return}
+  if(a==='gsign'){gSignIn();return}
+  if(a==='gout'){firebase.auth().signOut().then(()=>toast('Signed out. Your data stays on this phone.'));return}
   if(a==='copy'){const txt=JSON.stringify(S);(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Backup copied'),()=>{$('#imp').value=txt;$('#imp').select();toast('Select all and copy')});return}
   if(a==='restore'){try{let o=JSON.parse($('#imp').value);if(o.v!==2)o=importOld(o);if(!o.days)throw 0;
       S=Object.assign({v:2,profile:null,plan:null,tg:null,meU:0,days:{},recent:[]},o);
