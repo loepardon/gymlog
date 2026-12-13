@@ -524,23 +524,27 @@ async function fbPut(m){if(!db||!uid||typeof db.collection!=='function')throw ne
   try{await db.collection('feedback').add(m)}catch(e){await db.collection('data/users/'+uid).doc('fb'+m.t).set(m)}}
 async function fbFlush(){const q=fbQ();if(!q.length)return;const left=[];for(const m of q){try{await fbPut(m)}catch(e){left.push(m)}}fbQset(left);if(left.length<q.length&&tab==='me')render()}
 const VAPID='BJTlz796sGrkFLtyy4EEd3-lLPZ9PmPAkrOFk6wMxRXAlsIICVt8H1PVLMJRfZW_2TlAGyjeFHYiQPnndruI7CM';
-let ntfBusy=0;
+let ntfBusy=0,ntfErr='';
 const ntfOK=()=>'Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window;
 const ntfPerm=()=>ntfOK()?Notification.permission:'unsupported';
 const ntfOn=()=>{try{return localStorage.getItem('gl_ntf')==='1'}catch(e){return false}};
 const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent),isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-async function ntfToken(){if(!window.firebase||!firebase.messaging||!fbUser)throw new Error('signin');
+async function ntfToken(){if(!fbUser)throw new Error('Sign in with Google first');
+  if(window.firebase&&!firebase.messaging){try{await loadJS('https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js')}catch(e){}}
+  if(!window.firebase||!firebase.messaging)throw new Error('Could not load the notification service. Check your internet and try again');
+  try{if(firebase.messaging.isSupported&&!(await firebase.messaging.isSupported()))throw new Error('This browser does not support push notifications')}catch(e){if(/support/.test(e.message))throw e}
   const reg=await navigator.serviceWorker.ready;const tok=await firebase.messaging().getToken({vapidKey:VAPID,serviceWorkerRegistration:reg});
   if(!tok)throw new Error('notoken');
   await db.collection('data/users/'+uid).doc('fcm').set({tok:{[tok]:{t:Date.now(),ua:navigator.userAgent.slice(0,160)}},email:fbUser.email||'',name:fbUser.displayName||''},{merge:true});
   try{localStorage.setItem('gl_ntf','1');localStorage.setItem('gl_ntft',tok)}catch(e){}return tok}
 async function ntfEnable(){
-  if(!ntfOK()){toast(isIOS()&&!isStandalone()?'On iPhone: Share → Add to Home Screen, then open PUSH from there':'This browser can\'t show notifications');return}
-  if(!fbUser){toast('Sign in with Google first');return}
+  ntfErr='';
+  if(!ntfOK()){ntfErr=isIOS()&&!isStandalone()?'On iPhone: tap Share → Add to Home Screen, then open PUSH from the Home Screen icon.':'This browser can\'t show notifications. Use Chrome.';toast(ntfErr);render();return}
+  if(!fbUser){ntfErr='Sign in with Google first (top of this page), then tap again.';toast(ntfErr);render();return}
   ntfBusy=1;render();
-  try{const p=await Notification.requestPermission();if(p!=='granted'){toast(p==='denied'?'Blocked. Allow notifications in your browser settings':'Not allowed');return}
+  try{const p=await Notification.requestPermission();if(p!=='granted'){ntfErr=p==='denied'?'Notifications are blocked. Tap the lock icon next to the address (or App info → Notifications) and allow them.':'You didn\'t allow notifications. Tap again and choose Allow.';return}
     await ntfToken();const reg=await navigator.serviceWorker.ready;reg.showNotification('PUSH',{body:'Notifications are on 💪',icon:'icon-192.png',badge:'icon-192.png',tag:'push-on'});toast('Notifications on')}
-  catch(e){toast('Could not turn on: '+(e.code||e.message))}finally{ntfBusy=0;render()}}
+  catch(e){ntfErr='Could not turn on: '+(e.code?e.code+' – ':'')+(e.message||e);toast(ntfErr)}finally{ntfBusy=0;render()}}
 async function ntfDisable(){ntfBusy=1;render();
   try{let tok=null;try{tok=localStorage.getItem('gl_ntft')}catch(e){}
     if(window.firebase&&firebase.messaging){try{await firebase.messaging().deleteToken()}catch(e){}}
@@ -557,8 +561,9 @@ function vNtf(){
   else if(on)st='On for this phone. You\'ll get reminders and news about PUSH.';
   else st='Get workout reminders, new-feature news and the odd feedback request.';
   if(ok&&perm!=='denied'){btn=on?'<div class="grid2" style="margin-top:10px"><button class="ghost" data-act="ntftest">Send test</button><button class="ghost" data-act="ntfoff"'+(ntfBusy?' disabled':'')+'>Turn off</button></div>'
-    :'<button class="pri" style="margin-top:10px;width:100%" data-act="ntfon"'+(ntfBusy||!fbUser?' disabled':'')+'>'+(ntfBusy?'Turning on…':'🔔 Turn on notifications')+'</button>'}
-  return '<h2>Notifications</h2><div class="card"><div class="row"><div><b>'+(on?'🔔 On':'🔕 Off')+'</b><div class="mut">'+st+'</div></div></div>'+btn+'</div>';
+    :'<button class="pri" style="margin-top:10px;width:100%" data-act="ntfon"'+(ntfBusy?' disabled':'')+'>'+(ntfBusy?'Turning on…':'🔔 Turn on notifications')+'</button>'}
+  if(!ok||perm==='denied')btn+='<button class="ghost" style="margin-top:10px;width:100%" data-act="ntfon">Check again</button>';
+  return '<h2>Notifications</h2><div class="card"><div class="row"><div><b>'+(on?'🔔 On':'🔕 Off')+'</b><div class="mut">'+st+'</div></div></div>'+btn+(ntfErr?'<div style="margin-top:8px;font-size:13px;color:#ff8a7a">'+esc(ntfErr)+'</div>':'')+'</div>';
 }
 const loadJS=src=>new Promise((r,j)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=j;document.head.appendChild(s)});
 async function loadFB(){const b='https://www.gstatic.com/firebasejs/10.14.1/';await loadJS(b+'firebase-app-compat.js');await Promise.all([loadJS(b+'firebase-auth-compat.js'),loadJS(b+'firebase-firestore-compat.js'),loadJS(b+'firebase-messaging-compat.js').catch(()=>{})])}
