@@ -529,18 +529,19 @@ const ntfOK=()=>'Notification' in window&&'serviceWorker' in navigator&&'PushMan
 const ntfPerm=()=>ntfOK()?Notification.permission:'unsupported';
 const ntfOn=()=>{try{return localStorage.getItem('gl_ntf')==='1'}catch(e){return false}};
 const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent),isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-async function ntfToken(){if(!fbUser)throw new Error('Sign in with Google first');
+async function ntfToken(){const cu=(window.firebase&&firebase.auth&&firebase.auth().currentUser)||fbUser;if(!cu)throw new Error('Sign in with Google first');
+  const fdb=db||(firebase.firestore&&firebase.firestore()),fid=uid||cu.uid;if(!fdb)throw new Error('Not connected to your account yet. Wait a few seconds and try again');
   if(window.firebase&&!firebase.messaging){try{await loadJS('https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js')}catch(e){}}
   if(!window.firebase||!firebase.messaging)throw new Error('Could not load the notification service. Check your internet and try again');
   try{if(firebase.messaging.isSupported&&!(await firebase.messaging.isSupported()))throw new Error('This browser does not support push notifications')}catch(e){if(/support/.test(e.message))throw e}
   const reg=await navigator.serviceWorker.ready;const tok=await firebase.messaging().getToken({vapidKey:VAPID,serviceWorkerRegistration:reg});
   if(!tok)throw new Error('notoken');
-  await db.collection('data/users/'+uid).doc('fcm').set({tok:{[tok]:{t:Date.now(),ua:navigator.userAgent.slice(0,160)}},email:fbUser.email||'',name:fbUser.displayName||''},{merge:true});
+  await fdb.collection('data/users/'+fid).doc('fcm').set({tok:{[tok]:{t:Date.now(),ua:navigator.userAgent.slice(0,160)}},email:cu.email||'',name:cu.displayName||''},{merge:true});
   try{localStorage.setItem('gl_ntf','1');localStorage.setItem('gl_ntft',tok)}catch(e){}return tok}
 async function ntfEnable(){
   ntfErr='';
   if(!ntfOK()){ntfErr=isIOS()&&!isStandalone()?'On iPhone: tap Share → Add to Home Screen, then open PUSH from the Home Screen icon.':'This browser can\'t show notifications. Use Chrome.';toast(ntfErr);render();return}
-  if(!fbUser){ntfErr='Sign in with Google first (top of this page), then tap again.';toast(ntfErr);render();return}
+  if(!(fbUser||(window.firebase&&firebase.auth&&firebase.auth().currentUser))){ntfErr='Sign in with Google first (top of this page), then tap again.';toast(ntfErr);render();return}
   ntfBusy=1;render();
   try{const p=await Notification.requestPermission();if(p!=='granted'){ntfErr=p==='denied'?'Notifications are blocked. Tap the lock icon next to the address (or App info → Notifications) and allow them.':'You didn\'t allow notifications. Tap again and choose Allow.';return}
     await ntfToken();const reg=await navigator.serviceWorker.ready;reg.showNotification('PUSH',{body:'Notifications are on 💪',icon:'icon-192.png',badge:'icon-192.png',tag:'push-on'});toast('Notifications on')}
@@ -548,7 +549,8 @@ async function ntfEnable(){
 async function ntfDisable(){ntfBusy=1;render();
   try{let tok=null;try{tok=localStorage.getItem('gl_ntft')}catch(e){}
     if(window.firebase&&firebase.messaging){try{await firebase.messaging().deleteToken()}catch(e){}}
-    if(tok&&db&&uid)await db.collection('data/users/'+uid).doc('fcm').set({tok:{[tok]:firebase.firestore.FieldValue.delete()}},{merge:true});
+    const cu=window.firebase&&firebase.auth&&firebase.auth().currentUser,fdb=db||(cu&&firebase.firestore()),fid=uid||(cu&&cu.uid);
+    if(tok&&fdb&&fid)await fdb.collection('data/users/'+fid).doc('fcm').set({tok:{[tok]:firebase.firestore.FieldValue.delete()}},{merge:true});
     try{localStorage.removeItem('gl_ntf');localStorage.removeItem('gl_ntft')}catch(e){}toast('Notifications off')}
   catch(e){toast('Could not turn off: '+(e.code||e.message))}finally{ntfBusy=0;render()}}
 function vNtf(){
@@ -576,8 +578,8 @@ async function loadFB(){const b='https://www.gstatic.com/firebasejs/10.14.1/';aw
   firebase.auth().getRedirectResult().catch(e=>toast('Sign-in failed: '+(e.code||e.message)));
   firebase.auth().onAuthStateChanged(async u=>{fbUser=u;try{u?localStorage.setItem('gl_signed','1'):localStorage.removeItem('gl_signed')}catch(e){}
     if(u){db=firebase.firestore();uid=u.uid;try{await cloudPull()}catch(e){toast('Could not sync: '+(e.code||e.message))}}
-    if(u&&ntfOn()&&ntfPerm()==='granted')ntfToken().catch(()=>{});
     else{db=null;uid=null}
+    if(u&&ntfOn()&&ntfPerm()==='granted')ntfToken().catch(()=>{});
     render()});
   render();
 }catch(e){}})();
