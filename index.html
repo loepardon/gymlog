@@ -516,8 +516,13 @@ async function cloudPull(){
     else if(k[0]==='d'){const dt=k.slice(1);seen.add(dt);const cur=S.days[dt];
       if(!cur||(v.updated||0)>(cur.updated||0))S.days[dt]=JSON.parse(JSON.stringify(v));else if((cur.updated||0)>(v.updated||0))dirty.add(dt)}}
   if(!(snap.metadata&&snap.metadata.fromCache)){for(const pk in PH)if(PH[pk]&&!seen.has('p'+pk))dirty.add('p'+pk);if(S.profile&&!seen.has('me'))dirty.add('me');for(const k in S.days)if(S.days[k].updated&&!seen.has(k))dirty.add(k)}
-  LSsave();render();flush();
+  LSsave();render();flush();fbFlush();
 }
+function fbQ(){try{return JSON.parse(localStorage.getItem('gl_fbq')||'[]')}catch(e){return []}}
+function fbQset(q){try{localStorage.setItem('gl_fbq',JSON.stringify(q))}catch(e){}}
+async function fbPut(m){if(!db||!uid||typeof db.collection!=='function')throw new Error('offline');m=Object.assign({},m,{uid:uid,email:(fbUser&&fbUser.email)||'',who:(fbUser&&fbUser.displayName)||(S.profile&&S.profile.name)||''});
+  try{await db.collection('feedback').add(m)}catch(e){await db.collection('data/users/'+uid).doc('fb'+m.t).set(m)}}
+async function fbFlush(){const q=fbQ();if(!q.length)return;const left=[];for(const m of q){try{await fbPut(m)}catch(e){left.push(m)}}fbQset(left);if(left.length<q.length&&tab==='me')render()}
 const loadJS=src=>new Promise((r,j)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=j;document.head.appendChild(s)});
 async function loadFB(){const b='https://www.gstatic.com/firebasejs/10.14.1/';await loadJS(b+'firebase-app-compat.js');await Promise.all([loadJS(b+'firebase-auth-compat.js'),loadJS(b+'firebase-firestore-compat.js')])}
 (async()=>{try{
@@ -619,7 +624,7 @@ function lineChart(el,pts,goal){
 /* ---------- views ---------- */
 let tab=(location.hash||'#today').slice(1);if(!['today','body','food','progress','plan','me'].includes(tab))tab='today';
 let foodDate=today(),fq='',pendF=null,meal=(()=>{const h=new Date().getHours();return h<11?'Breakfast':h<16?'Lunch':h<19?'Snack':'Dinner'})();
-let exPick=null,planOpen=null,addTo=null,addQ='',addG='Chest',confirmReset=false,ob={split:'bro',sport:[],sportName:'Badminton'};
+let exPick=null,planOpen=null,addTo=null,addQ='',addG='Chest',confirmReset=false,fbk={r:0,c:'Idea',busy:0},ob={split:'bro',sport:[],sportName:'Badminton'};
 const wName=id=>id==='rest'?'Rest day':id==='sport'?(S.plan.sportName||'Sport'):(S.plan.workouts[id]?S.plan.workouts[id].name:'Rest day');
 
 function sessionFor(d){
@@ -1221,6 +1226,12 @@ function vMe(){
   h+='<h2>Daily targets</h2><div class="card"><div class="mut">'+(S.tg?'Your own numbers.':'Worked out from your weight, height, age and goal.')+'</div><div class="grid2" style="margin-top:8px;grid-template-columns:repeat(4,minmax(0,1fr))"><label class="fl">kcal<input id="tk" type="number" value="'+T.kcal+'"></label><label class="fl">Protein<input id="tp" type="number" value="'+T.p+'"></label><label class="fl">Carbs<input id="tc" type="number" value="'+T.c+'"></label><label class="fl">Fat<input id="tf" type="number" value="'+T.f+'"></label></div><label class="fl" style="margin-top:8px">Added sugar limit, g<input id="tsu" type="number" value="'+T.as+'"></label><div class="row" style="margin-top:10px"><button class="pri" data-act="savetg">Use these</button>'+(S.tg?'<button data-act="autotg">Back to automatic</button>':'')+'</div></div>';
   const th=S.theme||'auto';
   h+='<h2>Appearance</h2><div class="card"><div class="thm">'+[['light','☀️','Light'],['dark','🌙','Dark'],['auto','⚙️','Auto']].map(([k,ic,l])=>'<button data-act="theme" data-t="'+k+'"'+(th===k?' class="on"':'')+'><span>'+ic+'</span>'+l+'</button>').join('')+'</div><div class="mut" style="margin-top:8px">'+(th==='auto'?'Follows your phone\'s light or dark setting.':th==='dark'?'Always dark.':'Always light.')+'</div></div>';
+  h+='<h2>Feedback</h2><div class="card fbk"><div class="mut">How is PUSH working for you? Ideas, bugs, anything — I read every message.</div>'+
+   '<div class="thm fbr" style="grid-template-columns:repeat(5,minmax(0,1fr));margin-top:10px">'+[['😞','Bad'],['🙁','Meh'],['😐','OK'],['🙂','Good'],['😍','Love']].map(([ic,l],i)=>'<button data-act="fbr" data-r="'+(i+1)+'"'+(fbk.r===i+1?' class="on"':'')+'><span>'+ic+'</span>'+l+'</button>').join('')+'</div>'+
+   '<div class="chips" style="margin-top:10px">'+[['Idea','💡 Idea'],['Bug','🐞 Bug'],['Exercise','🏋️ Exercise'],['Other','💬 Other']].map(([k,l])=>'<button data-act="fbc" data-c="'+k+'"'+(fbk.c===k?' class="on"':'')+'>'+l+'</button>').join('')+'</div>'+
+   '<textarea id="fbt" style="margin-top:10px;min-height:96px" maxlength="2000" placeholder="'+({Idea:'What should PUSH do next?',Bug:'What happened, and what did you expect?',Exercise:'Which exercise is missing or wrong?',Other:'Tell me anything…'}[fbk.c])+'">'+esc(fbk.txt||'')+'</textarea>'+
+   '<button class="pri" style="margin-top:8px;width:100%" data-act="fbsend"'+(fbk.busy?' disabled':'')+'>'+(fbk.busy?'Sending…':'Send feedback')+'</button>'+
+   (fbQ().length?'<div class="mut" style="margin-top:6px;font-size:12px">'+fbQ().length+' message'+(fbQ().length>1?'s':'')+' waiting to send — sign in to send.</div>':'')+'</div>';
   h+='<h2>Backup</h2><div class="card"><div class="mut">Copy this to keep a backup or move to another phone. Old Gym Log backups restore too.</div><button class="pri" style="margin-top:8px;width:100%" data-act="copy">Copy backup</button><textarea id="imp" style="margin-top:8px" placeholder="Paste a backup here"></textarea><button style="margin-top:8px;width:100%" data-act="restore">Restore from backup</button></div>';
   h+='<div class="card"><button class="ghost danger" style="width:100%" data-act="reset">'+(confirmReset?'Tap again to erase everything':'Start over')+'</button></div><p class="mut" style="text-align:center">Saved automatically'+(db?' to your account':' on this device')+'.</p>';
   return h;
@@ -2115,6 +2126,11 @@ document.addEventListener('click',ev=>{
       if(!S.plan){ob={split:'bro',sport:[],sportName:'Badminton',name:S.profile?S.profile.name:'',age:S.profile&&S.profile.age,height:S.profile&&S.profile.height,weight:S.profile&&S.profile.weight,goal:S.profile&&S.profile.goal};S.profile=null}
       const now=Date.now();S.meU=now;for(const k in S.days){S.days[k].updated=now;dirty.add(k)}if(S.scans&&S.scans.length){S.scU=now;dirty.add('sc')}dirty.add('me');LSsave();flush();render();toast('Restored '+Object.keys(S.days).length+' days')}
     catch(e){toast('That doesn\'t look like a backup')}return}
+  if(a==='fbr'||a==='fbc'){if($('#fbt'))fbk.txt=$('#fbt').value;if(a==='fbr')fbk.r=+b.dataset.r===fbk.r?0:+b.dataset.r;else fbk.c=b.dataset.c;render();return}
+  if(a==='fbsend'){const txt=($('#fbt')?$('#fbt').value:'').trim();if(!txt&&!fbk.r){toast('Pick a face or write a few words');return}
+    const m={t:Date.now(),r:fbk.r,c:fbk.c,text:txt.slice(0,2000),v:'push',ua:navigator.userAgent.slice(0,200)};
+    fbk.busy=1;fbk.txt=txt;render();
+    fbPut(m).then(()=>{fbk={r:0,c:'Idea',busy:0,txt:''};render();toast('Thanks! Feedback sent 🙏')},()=>{const q=fbQ();q.push(m);fbQset(q);fbk={r:0,c:'Idea',busy:0,txt:''};render();toast('Saved. It will send when you\'re signed in.')});return}
   if(a==='reset'){if(!confirmReset){confirmReset=true;render();setTimeout(()=>{confirmReset=false},4000);return}
     const now=Date.now();for(const k in S.days){S.days[k]={food:[],water:0,updated:now};dirty.add(k)}S.profile=null;S.plan=null;S.tg=null;S.recent=[];S.meU=now;dirty.add('me');ob={split:'bro',sport:[],sportName:'Badminton'};LSsave();flush();confirmReset=false;render();return}
   if(a==='osplit'){readOb();ob.split=b.dataset.k;render();return}
