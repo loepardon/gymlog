@@ -523,8 +523,45 @@ function fbQset(q){try{localStorage.setItem('gl_fbq',JSON.stringify(q))}catch(e)
 async function fbPut(m){if(!db||!uid||typeof db.collection!=='function')throw new Error('offline');m=Object.assign({},m,{uid:uid,email:(fbUser&&fbUser.email)||'',who:(fbUser&&fbUser.displayName)||(S.profile&&S.profile.name)||''});
   try{await db.collection('feedback').add(m)}catch(e){await db.collection('data/users/'+uid).doc('fb'+m.t).set(m)}}
 async function fbFlush(){const q=fbQ();if(!q.length)return;const left=[];for(const m of q){try{await fbPut(m)}catch(e){left.push(m)}}fbQset(left);if(left.length<q.length&&tab==='me')render()}
+const VAPID='BJTlz796sGrkFLtyy4EEd3-lLPZ9PmPAkrOFk6wMxRXAlsIICVt8H1PVLMJRfZW_2TlAGyjeFHYiQPnndruI7CM';
+let ntfBusy=0;
+const ntfOK=()=>'Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window;
+const ntfPerm=()=>ntfOK()?Notification.permission:'unsupported';
+const ntfOn=()=>{try{return localStorage.getItem('gl_ntf')==='1'}catch(e){return false}};
+const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent),isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+async function ntfToken(){if(!window.firebase||!firebase.messaging||!fbUser)throw new Error('signin');
+  const reg=await navigator.serviceWorker.ready;const tok=await firebase.messaging().getToken({vapidKey:VAPID,serviceWorkerRegistration:reg});
+  if(!tok)throw new Error('notoken');
+  await db.collection('data/users/'+uid).doc('fcm').set({tok:{[tok]:{t:Date.now(),ua:navigator.userAgent.slice(0,160)}},email:fbUser.email||'',name:fbUser.displayName||''},{merge:true});
+  try{localStorage.setItem('gl_ntf','1');localStorage.setItem('gl_ntft',tok)}catch(e){}return tok}
+async function ntfEnable(){
+  if(!ntfOK()){toast(isIOS()&&!isStandalone()?'On iPhone: Share → Add to Home Screen, then open PUSH from there':'This browser can\'t show notifications');return}
+  if(!fbUser){toast('Sign in with Google first');return}
+  ntfBusy=1;render();
+  try{const p=await Notification.requestPermission();if(p!=='granted'){toast(p==='denied'?'Blocked. Allow notifications in your browser settings':'Not allowed');return}
+    await ntfToken();const reg=await navigator.serviceWorker.ready;reg.showNotification('PUSH',{body:'Notifications are on 💪',icon:'icon-192.png',badge:'icon-192.png',tag:'push-on'});toast('Notifications on')}
+  catch(e){toast('Could not turn on: '+(e.code||e.message))}finally{ntfBusy=0;render()}}
+async function ntfDisable(){ntfBusy=1;render();
+  try{let tok=null;try{tok=localStorage.getItem('gl_ntft')}catch(e){}
+    if(window.firebase&&firebase.messaging){try{await firebase.messaging().deleteToken()}catch(e){}}
+    if(tok&&db&&uid)await db.collection('data/users/'+uid).doc('fcm').set({tok:{[tok]:firebase.firestore.FieldValue.delete()}},{merge:true});
+    try{localStorage.removeItem('gl_ntf');localStorage.removeItem('gl_ntft')}catch(e){}toast('Notifications off')}
+  catch(e){toast('Could not turn off: '+(e.code||e.message))}finally{ntfBusy=0;render()}}
+function vNtf(){
+  const ok=ntfOK(),perm=ntfPerm(),on=ok&&ntfOn()&&perm==='granted';
+  let st,btn='';
+  if(!ok&&isIOS()&&!isStandalone())st='On iPhone, add PUSH to your Home Screen first (Share → Add to Home Screen), then open it from there.';
+  else if(!ok)st='This browser can\'t show notifications.';
+  else if(perm==='denied')st='Blocked in your browser. Allow notifications for this site in browser settings, then come back.';
+  else if(!fbUser&&!on)st='Sign in with Google to get workout reminders and app updates.';
+  else if(on)st='On for this phone. You\'ll get reminders and news about PUSH.';
+  else st='Get workout reminders, new-feature news and the odd feedback request.';
+  if(ok&&perm!=='denied'){btn=on?'<div class="grid2" style="margin-top:10px"><button class="ghost" data-act="ntftest">Send test</button><button class="ghost" data-act="ntfoff"'+(ntfBusy?' disabled':'')+'>Turn off</button></div>'
+    :'<button class="pri" style="margin-top:10px;width:100%" data-act="ntfon"'+(ntfBusy||!fbUser?' disabled':'')+'>'+(ntfBusy?'Turning on…':'🔔 Turn on notifications')+'</button>'}
+  return '<h2>Notifications</h2><div class="card"><div class="row"><div><b>'+(on?'🔔 On':'🔕 Off')+'</b><div class="mut">'+st+'</div></div></div>'+btn+'</div>';
+}
 const loadJS=src=>new Promise((r,j)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=j;document.head.appendChild(s)});
-async function loadFB(){const b='https://www.gstatic.com/firebasejs/10.14.1/';await loadJS(b+'firebase-app-compat.js');await Promise.all([loadJS(b+'firebase-auth-compat.js'),loadJS(b+'firebase-firestore-compat.js')])}
+async function loadFB(){const b='https://www.gstatic.com/firebasejs/10.14.1/';await loadJS(b+'firebase-app-compat.js');await Promise.all([loadJS(b+'firebase-auth-compat.js'),loadJS(b+'firebase-firestore-compat.js'),loadJS(b+'firebase-messaging-compat.js').catch(()=>{})])}
 (async()=>{try{
   if(window.claude&&typeof claude.use==='function'){
     const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return;
@@ -534,6 +571,7 @@ async function loadFB(){const b='https://www.gstatic.com/firebasejs/10.14.1/';aw
   firebase.auth().getRedirectResult().catch(e=>toast('Sign-in failed: '+(e.code||e.message)));
   firebase.auth().onAuthStateChanged(async u=>{fbUser=u;try{u?localStorage.setItem('gl_signed','1'):localStorage.removeItem('gl_signed')}catch(e){}
     if(u){db=firebase.firestore();uid=u.uid;try{await cloudPull()}catch(e){toast('Could not sync: '+(e.code||e.message))}}
+    if(u&&ntfOn()&&ntfPerm()==='granted')ntfToken().catch(()=>{});
     else{db=null;uid=null}
     render()});
   render();
@@ -1226,6 +1264,7 @@ function vMe(){
   h+='<h2>Daily targets</h2><div class="card"><div class="mut">'+(S.tg?'Your own numbers.':'Worked out from your weight, height, age and goal.')+'</div><div class="grid2" style="margin-top:8px;grid-template-columns:repeat(4,minmax(0,1fr))"><label class="fl">kcal<input id="tk" type="number" value="'+T.kcal+'"></label><label class="fl">Protein<input id="tp" type="number" value="'+T.p+'"></label><label class="fl">Carbs<input id="tc" type="number" value="'+T.c+'"></label><label class="fl">Fat<input id="tf" type="number" value="'+T.f+'"></label></div><label class="fl" style="margin-top:8px">Added sugar limit, g<input id="tsu" type="number" value="'+T.as+'"></label><div class="row" style="margin-top:10px"><button class="pri" data-act="savetg">Use these</button>'+(S.tg?'<button data-act="autotg">Back to automatic</button>':'')+'</div></div>';
   const th=S.theme||'auto';
   h+='<h2>Appearance</h2><div class="card"><div class="thm">'+[['light','☀️','Light'],['dark','🌙','Dark'],['auto','⚙️','Auto']].map(([k,ic,l])=>'<button data-act="theme" data-t="'+k+'"'+(th===k?' class="on"':'')+'><span>'+ic+'</span>'+l+'</button>').join('')+'</div><div class="mut" style="margin-top:8px">'+(th==='auto'?'Follows your phone\'s light or dark setting.':th==='dark'?'Always dark.':'Always light.')+'</div></div>';
+  h+=vNtf();
   h+='<h2>Feedback</h2><div class="card fbk"><div class="mut">How is PUSH working for you? Ideas, bugs, anything — I read every message.</div>'+
    '<div class="thm fbr" style="grid-template-columns:repeat(5,minmax(0,1fr));margin-top:10px">'+[['😞','Bad'],['🙁','Meh'],['😐','OK'],['🙂','Good'],['😍','Love']].map(([ic,l],i)=>'<button data-act="fbr" data-r="'+(i+1)+'"'+(fbk.r===i+1?' class="on"':'')+'><span>'+ic+'</span>'+l+'</button>').join('')+'</div>'+
    '<div class="chips" style="margin-top:10px">'+[['Idea','💡 Idea'],['Bug','🐞 Bug'],['Exercise','🏋️ Exercise'],['Other','💬 Other']].map(([k,l])=>'<button data-act="fbc" data-c="'+k+'"'+(fbk.c===k?' class="on"':'')+'>'+l+'</button>').join('')+'</div>'+
@@ -2126,6 +2165,9 @@ document.addEventListener('click',ev=>{
       if(!S.plan){ob={split:'bro',sport:[],sportName:'Badminton',name:S.profile?S.profile.name:'',age:S.profile&&S.profile.age,height:S.profile&&S.profile.height,weight:S.profile&&S.profile.weight,goal:S.profile&&S.profile.goal};S.profile=null}
       const now=Date.now();S.meU=now;for(const k in S.days){S.days[k].updated=now;dirty.add(k)}if(S.scans&&S.scans.length){S.scU=now;dirty.add('sc')}dirty.add('me');LSsave();flush();render();toast('Restored '+Object.keys(S.days).length+' days')}
     catch(e){toast('That doesn\'t look like a backup')}return}
+  if(a==='ntfon'){ntfEnable();return}
+  if(a==='ntfoff'){ntfDisable();return}
+  if(a==='ntftest'){navigator.serviceWorker.ready.then(r=>r.showNotification('PUSH 💪',{body:'This is how reminders will look.',icon:'icon-192.png',badge:'icon-192.png',tag:'push-test'})).catch(()=>toast('Could not show a test'));return}
   if(a==='fbr'||a==='fbc'){if($('#fbt'))fbk.txt=$('#fbt').value;if(a==='fbr')fbk.r=+b.dataset.r===fbk.r?0:+b.dataset.r;else fbk.c=b.dataset.c;render();return}
   if(a==='fbsend'){const txt=($('#fbt')?$('#fbt').value:'').trim();if(!txt&&!fbk.r){toast('Pick a face or write a few words');return}
     const m={t:Date.now(),r:fbk.r,c:fbk.c,text:txt.slice(0,2000),v:'push',ua:navigator.userAgent.slice(0,200)};
