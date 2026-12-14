@@ -42,6 +42,9 @@ textarea{padding:10px;min-height:96px}
 .lgt h1{margin:8px 0 0;font-size:40px;line-height:1;color:#fff}.lgt p{margin:6px 0 0;color:#ffc14d;font-weight:600;letter-spacing:.04em}
 .lgb{flex:1;width:100%;max-width:440px;margin:0 auto;padding:18px 20px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box;display:flex;flex-direction:column;gap:10px}
 .lgb ul{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:8px}.lgb li{background:#161a35;border:1px solid #272c4c;border-radius:12px;padding:10px 12px;font-size:15px}
+.cns .ck{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;text-align:left;cursor:pointer}.cns .ck input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:#5b7cff}.cns a{color:#8fa6ff}
+.cns .pts{font-size:13.5px;line-height:1.5;color:#c7cbe6;margin:0;padding-left:18px}.cns .pts li{margin:4px 0}
+.pv a{color:var(--acc,#5b7cff)}.pv .it{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line,rgba(127,127,127,.15))}.pv .it:first-child{border-top:0}
 .lgskip{color:#9aa1c7!important;border:none!important;min-height:44px;width:100%}.lgn{font-size:12px;text-align:center;margin:0;color:#9aa1c7}
 .spwk{display:grid;grid-template-columns:1fr 1fr;gap:6px}.spwk div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;display:flex;gap:8px;font-size:14px}.spwk b{width:34px}.spwk span{opacity:.85}
 button.eth{padding:0;cursor:pointer;flex:none}
@@ -494,7 +497,7 @@ function touch(k){
 async function flush(){
   if(!db||!uid||writing)return;writing=true;
   try{for(const k of [...dirty]){dirty.delete(k);
-    if(k[0]==='p'){const pk=k.slice(1),v=PH[pk],ref=db.collection('data/users/'+uid).doc(k);if(v)await ref.set(v);else await ref.delete();continue}
+    if(k[0]==='p'){if(S.phLocal&&PH[k.slice(1)])continue;const pk=k.slice(1),v=PH[pk],ref=db.collection('data/users/'+uid).doc(k);if(v)await ref.set(v);else await ref.delete();continue}
     if(k==='sc'){await db.collection('data/users/'+uid).doc('sc').set(JSON.parse(JSON.stringify({list:S.scans||[],updated:S.scU||0})));continue}
     if(k[0]==='i'){const w=k.slice(1),im=S.imgs[w];const ref=db.collection('data/users/'+uid).doc(k);if(im)await ref.set({u:im.u,t:im.t});else await ref.delete();continue}
     const doc=k==='me'?{profile:S.profile,plan:S.plan,tg:S.tg,recent:S.recent,exu:S.exu||{},theme:S.theme||'auto',tier:S.tier||'free',reports:S.reports||[],updated:S.meU}:S.days[k];
@@ -510,12 +513,14 @@ async function cloudPull(){
   const seen=new Set();
   for(const ds of snap.docs){const v=ds.data(),k=ds.id;
     if(k==='me'){seen.add('me');if((v.updated||0)>S.meU){S.profile=v.profile||null;S.plan=v.plan||null;S.tg=v.tg||null;S.recent=v.recent||[];S.exu=v.exu||{};S.theme=v.theme||'auto';S.tier=v.tier||'free';S.reports=v.reports||S.reports||[];S.meU=v.updated||0}else if(S.meU>(v.updated||0))dirty.add('me')}
+    else if(k==='cs'){seen.add('cs');if(!hasTerms()&&v.terms){S.consent=Object.assign({},v);delete S.consent.email}else if(v.photos&&!hasPhotoOK()&&S.consent){S.consent.photos=v.photos}}
     else if(k[0]==='p'){seen.add(k);const pk=k.slice(1),cur=PH[pk];if(!cur||(v.t||0)>(cur.t||0)){PH[pk]=JSON.parse(JSON.stringify(v));idb.put(pk,PH[pk])}else if((cur.t||0)>(v.t||0))dirty.add(k)}
     else if(k==='sc'){seen.add('sc');if((v.updated||0)>(S.scU||0)){S.scans=v.list||[];S.scU=v.updated||0}else if((S.scU||0)>(v.updated||0))dirty.add('sc')}
     else if(k[0]==='i'){S.imgs=S.imgs||{};const w=k.slice(1),cur=S.imgs[w];if(!cur||(v.t||0)>(cur.t||0))S.imgs[w]={u:v.u,t:v.t};else if(cur.t>(v.t||0))dirty.add(k)}
     else if(k[0]==='d'){const dt=k.slice(1);seen.add(dt);const cur=S.days[dt];
       if(!cur||(v.updated||0)>(cur.updated||0))S.days[dt]=JSON.parse(JSON.stringify(v));else if((cur.updated||0)>(v.updated||0))dirty.add(dt)}}
-  if(!(snap.metadata&&snap.metadata.fromCache)){for(const pk in PH)if(PH[pk]&&!seen.has('p'+pk))dirty.add('p'+pk);if(S.profile&&!seen.has('me'))dirty.add('me');for(const k in S.days)if(S.days[k].updated&&!seen.has(k))dirty.add(k)}
+  if(!(snap.metadata&&snap.metadata.fromCache)){if(!S.phLocal)for(const pk in PH)if(PH[pk]&&!seen.has('p'+pk))dirty.add('p'+pk);if(S.profile&&!seen.has('me'))dirty.add('me');for(const k in S.days)if(S.days[k].updated&&!seen.has(k))dirty.add(k)}
+  if(S.consent&&!seen.has('cs'))csSave();
   LSsave();render();flush();fbFlush();
 }
 function fbQ(){try{return JSON.parse(localStorage.getItem('gl_fbq')||'[]')}catch(e){return []}}
@@ -560,7 +565,7 @@ function ntfMaybeAsk(){try{
   if(perm==='granted'){if(!ntfOn())ntfToken().catch(()=>{});return}
   if(perm!=='default')return;
   const last=+(localStorage.getItem('gl_ntfask')||0);if(Date.now()-last<3*864e5)return;
-  if(needLogin()||!S.profile||!S.plan||pk||addSh||payOpen||spSh||exInfo||msSh||balSh)return;
+  if(!hasTerms()||needLogin()||!S.profile||!S.plan||pk||addSh||payOpen||spSh||exInfo||msSh||balSh||phCns||aiAsk||delSh)return;
   ntfAsk=1;render()}catch(e){}}
 function vNtfAsk(){if(!ntfAsk)return '';
   return '<div class="shbg" data-act="ntflater"></div><div class="sheet" role="dialog" aria-label="Turn on notifications" style="text-align:center"><div class="grab"></div>'+
@@ -611,6 +616,74 @@ const GBTN='<button class="gbtn" data-act="gsign"><svg viewBox="0 0 48 48" width
 const wasSigned=()=>{try{return localStorage.getItem('gl_signed')==='1'}catch(e){return false}};
 const LIVE_HOST=/(^|\.)github\.io$/.test(location.hostname);
 function needLogin(){return LIVE_HOST&&!!FBCFG.apiKey&&!fbUser&&!S.noLogin&&!wasSigned()}
+/* ---------- consent & privacy ---------- */
+const TERMS_V=1,PHOTO_V=1;
+const hasTerms=()=>!!(S.consent&&S.consent.terms&&S.consent.terms.v>=TERMS_V);
+const hasPhotoOK=()=>!!(S.consent&&S.consent.photos&&S.consent.photos.v>=PHOTO_V);
+var cnsErr='',phCns=null,aiAsk=0,delSh=0,delBusy=0,delErr='';
+function csSave(){try{if(!S.consent)return;const cu=window.firebase&&firebase.auth&&firebase.auth().currentUser,fdb=db||(cu&&firebase.firestore()),fid=uid||(cu&&cu.uid);
+  if(fdb&&fid&&typeof fdb.collection==='function')fdb.collection('data/users/'+fid).doc('cs').set(JSON.parse(JSON.stringify(Object.assign({},S.consent,{email:(cu&&cu.email)||''}))),{merge:true}).catch(()=>{})}catch(e){}}
+function vConsent(){
+  return '<div class="lg cns"><div class="lgh" style="min-height:170px"><img src="img/push.jpg" alt=""><div class="lgs"></div><div class="lgt"><img class="lgi" src="icon-192.png" alt=""><h1>Welcome to PUSH</h1><p>Before you start</p></div></div>'+
+  '<div class="lgb"><ul class="pts">'+
+   '<li>PUSH stores your workouts, weight, body details and (if you add them) progress photos to run the app and track your progress.</li>'+
+   '<li>If you sign in, your data is saved to your PUSH account (Google Firebase, India) so it syncs across phones.</li>'+
+   '<li>We never sell your data or use it for ads. You can download or delete it anytime in <b>Me</b>.</li>'+
+   '<li>PUSH gives general fitness guidance, not medical advice. Check with a doctor before starting a new exercise plan.</li></ul>'+
+   '<label class="ck" style="margin-top:6px"><input type="checkbox" id="c18"> <span>I am <b>18 years or older</b>.</span></label>'+
+   '<label class="ck"><input type="checkbox" id="ctc"> <span>I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms &amp; Conditions</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>, and consent to PUSH processing my data as described.</span></label>'+
+   (cnsErr?'<div style="color:#ff8a7a;font-size:13px">'+esc(cnsErr)+'</div>':'')+
+   '<button class="pri" style="width:100%;margin-top:6px" data-act="cnsok">Agree &amp; continue</button>'+
+   '<p class="mut lgn">You can withdraw consent anytime by deleting your account in Me → Privacy &amp; data.</p></div></div>';
+}
+function vPhotoCns(){if(!phCns)return '';
+  return '<div class="shbg" data-act="phcnsno"></div><div class="sheet cns" role="dialog" aria-label="About your body photos"><div class="grab"></div><div class="hd"><h2>📸 About your body photos</h2></div>'+
+  '<ul class="pts" style="color:inherit;opacity:.85">'+
+   '<li>Your photos are private. Only you can see them.</li>'+
+   '<li>They are stored on this phone'+(S.phLocal?' only (cloud sync is off).':' and in your PUSH account, so they sync to your other devices. You can switch to phone-only in Me → Privacy &amp; data.')+'</li>'+
+   '<li>The AI body scan sends your photos to an AI service to analyse them, only when you tap Scan. They are never sold, shared for ads, or made public.</li>'+
+   '<li>You can delete any photo, or all of them, anytime.</li></ul>'+
+  '<label class="ck" style="margin:12px 0"><input type="checkbox" id="cph"> <span>I am 18+ and I agree to PUSH storing and analysing my body photos as described.</span></label>'+
+  '<button class="pri" style="width:100%" data-act="phcnsok">Continue</button><button class="ghost" style="width:100%;margin-top:8px" data-act="phcnsno">Not now</button></div>';
+}
+function vAiAsk(){if(!aiAsk)return '';
+  return '<div class="shbg" data-act="aino"></div><div class="sheet" role="dialog" aria-label="Analyse photos" style="text-align:center"><div class="grab"></div><div style="font-size:40px;margin:8px 0">🧍</div><h2 style="margin:0 0 6px">Send photos for analysis?</h2>'+
+  '<div class="mut" style="margin:0 auto 14px;max-width:330px">This week\'s body photos, with your age, height and weight, will be sent to an AI service to estimate body fat and give feedback. They are not stored by PUSH anywhere new.</div>'+
+  '<button class="pri" style="width:100%" data-act="aiok">Analyse my photos</button><button class="ghost" style="width:100%;margin-top:8px" data-act="aino">Cancel</button></div>';
+}
+function vPrivacy(){
+  const ph=Object.keys(PH).filter(k=>PH[k]).length,c=S.consent||{};const fd=t=>t?new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'—';
+  let h='<h2>Privacy &amp; data</h2><div class="card pv">'+
+   '<div class="it"><div><b>Terms &amp; Privacy</b><div class="mut">Agreed '+fd(c.terms&&c.terms.t)+'</div></div><div style="text-align:right;font-size:14px"><a href="terms.html" target="_blank" rel="noopener">Terms</a> · <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></div></div>'+
+   '<div class="it"><div><b>Body photos</b><div class="mut">'+(hasPhotoOK()?'Consent given '+fd(c.photos.t):'Not allowed yet — you\'ll be asked before your first photo')+'</div></div>'+(hasPhotoOK()?'<button class="ghost nf" data-act="phcnsoff" style="min-height:36px;font-size:13px">Withdraw</button>':'')+'</div>'+
+   '<div class="it"><div><b>Keep photos on this phone only</b><div class="mut">'+(S.phLocal?'On — photos are not copied to your account.':'Off — photos sync to your PUSH account.')+'</div></div><button class="ghost nf" data-act="phlocal" style="min-height:36px;font-size:13px">'+(S.phLocal?'Turn off':'Turn on')+'</button></div>'+
+   (ph?'<div class="it"><div><b>Delete all body photos</b><div class="mut">'+ph+' photo'+(ph>1?'s':'')+' saved</div></div><button class="ghost nf danger" data-act="phdelall" style="min-height:36px;font-size:13px">Delete</button></div>':'')+
+   (fbUser?'<div class="it"><div><b>Delete my account</b><div class="mut">Erase your PUSH account and all its data</div></div><button class="ghost nf danger" data-act="delopen" style="min-height:36px;font-size:13px">Delete…</button></div>':'')+
+   '<div class="it"><div class="mut" style="font-size:12.5px">Questions or requests about your data: <a href="mailto:gkofficialcompany01@gmail.com">gkofficialcompany01@gmail.com</a></div></div></div>';
+  return h;
+}
+function vDelSheet(){if(!delSh)return '';
+  return '<div class="shbg" data-act="delclose"></div><div class="sheet" role="dialog" aria-label="Delete account"><div class="grab"></div><div class="hd"><h2>Delete account &amp; data</h2></div>'+
+  '<div class="mut" style="margin-bottom:10px">This permanently erases your workouts, food logs, weight, body photos, reports and settings from your PUSH account and this phone, and deletes your sign-in. <b>This cannot be undone.</b> Make a backup copy first (Me → Backup) if you want to keep anything.</div>'+
+  '<label class="fl">Type <b>DELETE</b> to confirm<input id="delc" autocomplete="off" autocapitalize="characters"></label>'+
+  (delErr?'<div style="color:#ff8a7a;font-size:13px;margin-top:8px">'+esc(delErr)+'</div>':'')+
+  '<button class="pri" style="width:100%;margin-top:12px;background:#d93a3a;border-color:#d93a3a;color:#fff" data-act="delgo"'+(delBusy?' disabled':'')+'>'+(delBusy?'Deleting…':'Delete everything')+'</button>'+
+  '<button class="ghost" style="width:100%;margin-top:8px" data-act="delclose">Cancel</button></div>';
+}
+async function delAccount(){
+  const cu=firebase.auth().currentUser;if(!cu){delErr='Please sign in again first.';render();return}
+  delBusy=1;delErr='';render();
+  try{const fdb=firebase.firestore(),col=fdb.collection('data/users/'+cu.uid);
+    try{if(firebase.messaging)await firebase.messaging().deleteToken()}catch(e){}
+    const snap=await col.get();const ids=snap.docs.map(d=>d.id);
+    for(let i=0;i<ids.length;i+=400){const b=fdb.batch();ids.slice(i,i+400).forEach(id=>b.delete(col.doc(id)));await b.commit()}
+    let authGone=true;try{await cu.delete()}catch(e){authGone=false;if(!/requires-recent-login/.test(e.code||''))throw e}
+    try{['gymlog2','gl_signed','gl_ntf','gl_ntft','gl_ntfask','gl_fbq'].forEach(k=>localStorage.removeItem(k));indexedDB.deleteDatabase('gymlog2')}catch(e){}
+    if(!authGone){try{await firebase.auth().signOut()}catch(e){}}
+    alertOnce(authGone?'Your account and all data have been deleted.':'All your data has been deleted. To finish removing your sign-in, sign in once more and tap Delete again.');
+    setTimeout(()=>location.replace(location.pathname),1200)}
+  catch(e){delErr='Could not delete: '+(e.code||e.message)+'. Check your internet and try again.';delBusy=0;render()}}
+function alertOnce(m){try{toast(m)}catch(e){}}
 function vLogin(){
   return '<div class="lg"><div class="lgh"><img src="img/push.jpg" alt=""><div class="lgs"></div><div class="lgt"><img class="lgi" src="icon-192.png" alt=""><h1>PUSH</h1><p>Train · Eat · Track · Level up</p></div></div>'+
   '<div class="lgb"><ul><li>🏋️ Log every set and beat your last workout</li><li>🍽️ Track calories, protein, fat and sugar</li><li>⚖️ Weight and weekly progress photos</li><li>☁️ Saved to your Google account, on any phone</li></ul>'+
@@ -1294,6 +1367,7 @@ function vMe(){
    '<textarea id="fbt" style="margin-top:10px;min-height:96px" maxlength="2000" placeholder="'+({Idea:'What should PUSH do next?',Bug:'What happened, and what did you expect?',Exercise:'Which exercise is missing or wrong?',Other:'Tell me anything…'}[fbk.c])+'">'+esc(fbk.txt||'')+'</textarea>'+
    '<button class="pri" style="margin-top:8px;width:100%" data-act="fbsend"'+(fbk.busy?' disabled':'')+'>'+(fbk.busy?'Sending…':'Send feedback')+'</button>'+
    (fbQ().length?'<div class="mut" style="margin-top:6px;font-size:12px">'+fbQ().length+' message'+(fbQ().length>1?'s':'')+' waiting to send — sign in to send.</div>':'')+'</div>';
+  h+=vPrivacy();
   h+='<h2>Backup</h2><div class="card"><div class="mut">Copy this to keep a backup or move to another phone. Old Gym Log backups restore too.</div><button class="pri" style="margin-top:8px;width:100%" data-act="copy">Copy backup</button><textarea id="imp" style="margin-top:8px" placeholder="Paste a backup here"></textarea><button style="margin-top:8px;width:100%" data-act="restore">Restore from backup</button></div>';
   h+='<div class="card"><button class="ghost danger" style="width:100%" data-act="reset">'+(confirmReset?'Tap again to erase everything':'Start over')+'</button></div><p class="mut" style="text-align:center">Saved automatically'+(db?' to your account':' on this device')+'.</p>';
   return h;
@@ -1996,12 +2070,13 @@ function render(){
   applyTheme();if(phPlay&&tab!=='body')phStop();
   obs.forEach(o=>o.disconnect());obs=[];
   const app=$('#app');
+  if(LIVE_HOST&&!hasTerms()){app.innerHTML=vConsent();document.querySelector('nav').style.display='none';return}
   if(needLogin()){app.innerHTML=vLogin();document.querySelector('nav').style.display='none';return}
   if(!LIVE_HOST&&(!S.profile||!S.plan)){S.profile=S.profile||{name:'',sex:'m',age:28,height:170,weight:72,goal:68};S.plan=S.plan||buildPlan();try{LSsave()}catch(e){}}
   if(!S.profile||!S.plan){app.innerHTML=vOnboard();document.querySelector('nav').style.display='none';return}
   document.querySelector('nav').style.display='';
-  app.innerHTML=({today:vToday,body:vBody,food:vFood,progress:vProgress,plan:vPlan,me:vMe})[tab]()+vPicker()+vAddSheet()+vPay()+vSplitSheet()+vExInfo()+vMuscleSheet()+vBalance()+vNtfAsk();
-  if(anim){app.classList.remove('a-push','a-pop','a-fl','a-fr');void app.offsetWidth;app.classList.add('a-'+anim);anim=''}document.body.style.overflow=pk||addSh||payOpen||spSh||exInfo||msSh||balSh||ntfAsk?'hidden':'';
+  app.innerHTML=({today:vToday,body:vBody,food:vFood,progress:vProgress,plan:vPlan,me:vMe})[tab]()+vPicker()+vAddSheet()+vPay()+vSplitSheet()+vExInfo()+vMuscleSheet()+vBalance()+vNtfAsk()+vPhotoCns()+vAiAsk()+vDelSheet();
+  if(anim){app.classList.remove('a-push','a-pop','a-fl','a-fr');void app.offsetWidth;app.classList.add('a-'+anim);anim=''}document.body.style.overflow=pk||addSh||payOpen||spSh||exInfo||msSh||balSh||ntfAsk||phCns||aiAsk||delSh?'hidden':'';
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   attachSort();
 }
@@ -2108,7 +2183,7 @@ document.addEventListener('click',ev=>{
   if(a==='tier'){S.tier=b.dataset.t;payOpen=false;touch('me');render();toast(b.dataset.t==='pro'?'Previewing as Pro':'Previewing as Free');return}
   if(a==='repgo'){runReport();return}
   if(a==='scanopen'){anim='fr';tab='body';location.hash='body';render();scrollTo(0,0);return}
-  if(a==='scango'){runScan();return}
+  if(a==='scango'){if(!hasPhotoOK()){toast('Allow body photos first');return}aiAsk=1;render();return}
   if(a==='scandel'){S.scans=(S.scans||[]).filter(s=>s.id!==b.dataset.id);touch('sc');render();return}
   if(a==='wopen'){anim='push';wTab='log';wView=b.dataset.w;tTab='todo';openEx=null;confirmSw=false;render();scrollTo(0,0);return}
   if(a==='rmimg'){delete S.imgs[b.dataset.w];touch('i'+b.dataset.w);render();return}
@@ -2180,6 +2255,23 @@ document.addEventListener('click',ev=>{
   if(a==='savetg'){S.tg={kcal:num($('#tk').value),p:num($('#tp').value),c:num($('#tc').value),f:num($('#tf').value),as:num($('#tsu').value)||25};touch('me');render();toast('Targets saved');return}
   if(a==='autotg'){S.tg=null;touch('me');render();return}
   if(a==='gsign'){gSignIn();return}
+  if(a==='cnsok'){const a18=$('#c18'),tc=$('#ctc');if(!a18||!a18.checked){cnsErr='PUSH is for people aged 18 and over.';render();return}if(!tc||!tc.checked){cnsErr='Please tick the box to agree to the Terms and Privacy Policy.';render();return}
+    cnsErr='';S.consent=Object.assign({},S.consent||{},{terms:{v:TERMS_V,t:Date.now()},age18:true});LSsave();csSave();render();return}
+  if(a==='phcnsok'){const c=$('#cph');if(!c||!c.checked){toast('Tick the box to continue');return}S.consent=Object.assign({},S.consent||{},{photos:{v:PHOTO_V,t:Date.now()}});LSsave();csSave();const inp=phCns;phCns=null;render();
+    const el=inp&&document.querySelector('input[data-ph="'+inp+'"]');if(el)el.click();return}
+  if(a==='phcnsno'){phCns=null;render();return}
+  if(a==='phcnsoff'){if(S.consent)delete S.consent.photos;S.consent.photosOff=Date.now();LSsave();csSave();render();toast('Photo consent withdrawn. Delete your photos below if you want them gone.');return}
+  if(a==='phlocal'){S.phLocal=!S.phLocal;LSsave();
+    if(S.phLocal){if(db&&uid)db.collection('data/users/'+uid).get().then(sn=>sn.docs.filter(d=>d.id[0]==='p').forEach(d=>d.ref.delete())).catch(()=>{});toast('Photos now stay on this phone only')}
+    else{for(const pk in PH)if(PH[pk])dirty.add('p'+pk);flush();toast('Photos will sync to your account')}
+    render();return}
+  if(a==='phdelall'){if(!confirm('Delete all your body photos from this phone and your account? This cannot be undone.'))return;
+    for(const k in PH){delete PH[k];idb.del(k);dirty.add('p'+k)}flush();if(db&&uid)db.collection('data/users/'+uid).get().then(sn=>sn.docs.filter(d=>d.id[0]==='p').forEach(d=>d.ref.delete())).catch(()=>{});render();toast('All body photos deleted');return}
+  if(a==='aiok'){aiAsk=0;render();runScan();return}
+  if(a==='aino'){aiAsk=0;render();return}
+  if(a==='delopen'){delSh=1;delErr='';render();return}
+  if(a==='delclose'){if(!delBusy){delSh=0;render()}return}
+  if(a==='delgo'){const v=($('#delc')||{}).value||'';if(v.trim().toUpperCase()!=='DELETE'){delErr='Type DELETE to confirm.';render();return}delAccount();return}
   if(a==='skiplogin'){S.noLogin=1;LSsave();render();return}
   if(a==='gout'){firebase.auth().signOut().then(()=>{S.noLogin=0;LSsave();tab='today';render();toast('Signed out. Your data stays on this phone.')});return}
   if(a==='copy'){const txt=JSON.stringify(S);(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Backup copied'),()=>{$('#imp').value=txt;$('#imp').select();toast('Select all and copy')});return}
@@ -2206,8 +2298,10 @@ document.addEventListener('click',ev=>{
     S.profile={name:ob.name.trim(),sex:ob.sex||'m',age:parseInt(ob.age)||28,height:h,weight:w,goal:num(ob.goal)||w};S.plan=buildPlan();
     const day=dayOf(today());if(!day.weight)day.weight=w;touch(today());touch('me');tab='today';location.hash='today';render();scrollTo(0,0);toast('Plan ready');return}
 });
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&(pk||addSh||payOpen||spSh||exInfo||msSh||balSh||ntfAsk)){pk=null;addSh=null;payOpen=false;spSh=null;exInfo=null;msSh=null;balSh=0;if(ntfAsk){ntfAsk=0;try{localStorage.setItem('gl_ntfask',String(Date.now()))}catch(e){}}render()}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&(phCns||aiAsk||(delSh&&!delBusy))){phCns=null;aiAsk=0;delSh=0;render();return}
+  if(ev.key==='Escape'&&(pk||addSh||payOpen||spSh||exInfo||msSh||balSh||ntfAsk)){pk=null;addSh=null;payOpen=false;spSh=null;exInfo=null;msSh=null;balSh=0;if(ntfAsk){ntfAsk=0;try{localStorage.setItem('gl_ntfask',String(Date.now()))}catch(e){}}render()}});
 window.addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t!==tab&&['today','body','food','progress','plan','me'].includes(t)){tab=t;render()}});
+document.addEventListener('click',ev=>{const i=ev.target.closest&&ev.target.closest('input[data-ph]');if(!i)return;if(!hasPhotoOK()){ev.preventDefault();ev.stopPropagation();phCns=i.dataset.ph;render()}},true);
 document.body.insertAdjacentHTML('afterbegin',DEFS);
 render();
 }
