@@ -524,7 +524,7 @@ async function fbPut(m){if(!db||!uid||typeof db.collection!=='function')throw ne
   try{await db.collection('feedback').add(m)}catch(e){await db.collection('data/users/'+uid).doc('fb'+m.t).set(m)}}
 async function fbFlush(){const q=fbQ();if(!q.length)return;const left=[];for(const m of q){try{await fbPut(m)}catch(e){left.push(m)}}fbQset(left);if(left.length<q.length&&tab==='me')render()}
 const VAPID='BJTlz796sGrkFLtyy4EEd3-lLPZ9PmPAkrOFk6wMxRXAlsIICVt8H1PVLMJRfZW_2TlAGyjeFHYiQPnndruI7CM';
-let ntfBusy=0,ntfErr='';
+var ntfBusy=0,ntfErr='';
 const ntfOK=()=>'Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window;
 const ntfPerm=()=>ntfOK()?Notification.permission:'unsupported';
 const ntfOn=()=>{try{return localStorage.getItem('gl_ntf')==='1'}catch(e){return false}};
@@ -553,6 +553,21 @@ async function ntfDisable(){ntfBusy=1;render();
     if(tok&&fdb&&fid)await fdb.collection('data/users/'+fid).doc('fcm').set({tok:{[tok]:firebase.firestore.FieldValue.delete()}},{merge:true});
     try{localStorage.removeItem('gl_ntf');localStorage.removeItem('gl_ntft')}catch(e){}toast('Notifications off')}
   catch(e){toast('Could not turn off: '+(e.code||e.message))}finally{ntfBusy=0;render()}}
+var ntfAsk=0;
+function ntfMaybeAsk(){try{
+  if(ntfAsk||!fbUser||!ntfOK()||document.hidden)return;
+  const perm=ntfPerm();
+  if(perm==='granted'){if(!ntfOn())ntfToken().catch(()=>{});return}
+  if(perm!=='default')return;
+  const last=+(localStorage.getItem('gl_ntfask')||0);if(Date.now()-last<3*864e5)return;
+  if(needLogin()||!S.profile||!S.plan||pk||addSh||payOpen||spSh||exInfo||msSh||balSh)return;
+  ntfAsk=1;render()}catch(e){}}
+function vNtfAsk(){if(!ntfAsk)return '';
+  return '<div class="shbg" data-act="ntflater"></div><div class="sheet" role="dialog" aria-label="Turn on notifications" style="text-align:center"><div class="grab"></div>'+
+   '<div style="font-size:46px;margin:10px 0 4px">🔔</div><h2 style="margin:0 0 6px">Stay on track</h2>'+
+   '<div class="mut" style="margin:0 auto 14px;max-width:320px">Turn on notifications for workout reminders, new features and tips from PUSH. No spam — you can turn them off anytime in Me.</div>'+
+   '<button class="pri" style="width:100%" data-act="ntfaskon">Turn on notifications</button>'+
+   '<button class="ghost" style="width:100%;margin-top:8px" data-act="ntflater">Not now</button></div>';}
 function vNtf(){
   const ok=ntfOK(),perm=ntfPerm(),on=ok&&ntfOn()&&perm==='granted';
   let st,btn='';
@@ -580,6 +595,7 @@ async function loadFB(){const b='https://www.gstatic.com/firebasejs/10.14.1/';aw
     if(u){db=firebase.firestore();uid=u.uid;try{await cloudPull()}catch(e){toast('Could not sync: '+(e.code||e.message))}}
     else{db=null;uid=null}
     if(u&&ntfOn()&&ntfPerm()==='granted')ntfToken().catch(()=>{});
+    if(u)setTimeout(ntfMaybeAsk,4000);
     render()});
   render();
 }catch(e){}})();
@@ -1984,8 +2000,8 @@ function render(){
   if(!LIVE_HOST&&(!S.profile||!S.plan)){S.profile=S.profile||{name:'',sex:'m',age:28,height:170,weight:72,goal:68};S.plan=S.plan||buildPlan();try{LSsave()}catch(e){}}
   if(!S.profile||!S.plan){app.innerHTML=vOnboard();document.querySelector('nav').style.display='none';return}
   document.querySelector('nav').style.display='';
-  app.innerHTML=({today:vToday,body:vBody,food:vFood,progress:vProgress,plan:vPlan,me:vMe})[tab]()+vPicker()+vAddSheet()+vPay()+vSplitSheet()+vExInfo()+vMuscleSheet()+vBalance();
-  if(anim){app.classList.remove('a-push','a-pop','a-fl','a-fr');void app.offsetWidth;app.classList.add('a-'+anim);anim=''}document.body.style.overflow=pk||addSh||payOpen||spSh||exInfo||msSh||balSh?'hidden':'';
+  app.innerHTML=({today:vToday,body:vBody,food:vFood,progress:vProgress,plan:vPlan,me:vMe})[tab]()+vPicker()+vAddSheet()+vPay()+vSplitSheet()+vExInfo()+vMuscleSheet()+vBalance()+vNtfAsk();
+  if(anim){app.classList.remove('a-push','a-pop','a-fl','a-fr');void app.offsetWidth;app.classList.add('a-'+anim);anim=''}document.body.style.overflow=pk||addSh||payOpen||spSh||exInfo||msSh||balSh||ntfAsk?'hidden':'';
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   attachSort();
 }
@@ -2172,6 +2188,8 @@ document.addEventListener('click',ev=>{
       if(!S.plan){ob={split:'bro',sport:[],sportName:'Badminton',name:S.profile?S.profile.name:'',age:S.profile&&S.profile.age,height:S.profile&&S.profile.height,weight:S.profile&&S.profile.weight,goal:S.profile&&S.profile.goal};S.profile=null}
       const now=Date.now();S.meU=now;for(const k in S.days){S.days[k].updated=now;dirty.add(k)}if(S.scans&&S.scans.length){S.scU=now;dirty.add('sc')}dirty.add('me');LSsave();flush();render();toast('Restored '+Object.keys(S.days).length+' days')}
     catch(e){toast('That doesn\'t look like a backup')}return}
+  if(a==='ntfaskon'){ntfAsk=0;try{localStorage.setItem('gl_ntfask',String(Date.now()))}catch(e){}ntfEnable();return}
+  if(a==='ntflater'){ntfAsk=0;try{localStorage.setItem('gl_ntfask',String(Date.now()))}catch(e){}render();return}
   if(a==='ntfon'){ntfEnable();return}
   if(a==='ntfoff'){ntfDisable();return}
   if(a==='ntftest'){navigator.serviceWorker.ready.then(r=>r.showNotification('PUSH 💪',{body:'This is how reminders will look.',icon:'icon-192.png',badge:'icon-192.png',tag:'push-test'})).catch(()=>toast('Could not show a test'));return}
@@ -2188,7 +2206,7 @@ document.addEventListener('click',ev=>{
     S.profile={name:ob.name.trim(),sex:ob.sex||'m',age:parseInt(ob.age)||28,height:h,weight:w,goal:num(ob.goal)||w};S.plan=buildPlan();
     const day=dayOf(today());if(!day.weight)day.weight=w;touch(today());touch('me');tab='today';location.hash='today';render();scrollTo(0,0);toast('Plan ready');return}
 });
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&(pk||addSh||payOpen||spSh||exInfo||msSh||balSh)){pk=null;addSh=null;payOpen=false;spSh=null;exInfo=null;msSh=null;balSh=0;render()}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&(pk||addSh||payOpen||spSh||exInfo||msSh||balSh||ntfAsk)){pk=null;addSh=null;payOpen=false;spSh=null;exInfo=null;msSh=null;balSh=0;if(ntfAsk){ntfAsk=0;try{localStorage.setItem('gl_ntfask',String(Date.now()))}catch(e){}}render()}});
 window.addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t!==tab&&['today','body','food','progress','plan','me'].includes(t)){tab=t;render()}});
 document.body.insertAdjacentHTML('afterbegin',DEFS);
 render();
