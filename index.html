@@ -45,6 +45,7 @@ textarea{padding:10px;min-height:96px}
 .cns .ck{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;text-align:left;cursor:pointer}.cns .ck input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:#5b7cff}.cns a{color:#8fa6ff}
 .cns .pts{font-size:13.5px;line-height:1.5;color:#c7cbe6;margin:0;padding-left:18px}.cns .pts li{margin:4px 0}
 .pv a{color:var(--acc,#5b7cff)}.pv .it{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line,rgba(127,127,127,.15))}.pv .it:first-child{border-top:0}
+.exfin{display:block;width:100%;margin-top:10px;min-height:44px;border-radius:12px;border:1.5px solid #3ecf8e;background:transparent;color:#3ecf8e;font-weight:700;font-size:15px}.exfin.on{background:#3ecf8e;color:#08221a;border-color:#3ecf8e}
 .lgskip{color:#9aa1c7!important;border:none!important;min-height:44px;width:100%}.lgn{font-size:12px;text-align:center;margin:0;color:#9aa1c7}
 .spwk{display:grid;grid-template-columns:1fr 1fr;gap:6px}.spwk div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;display:flex;gap:8px;font-size:14px}.spwk b{width:34px}.spwk span{opacity:.85}
 button.eth{padding:0;cursor:pointer;flex:none}
@@ -883,7 +884,8 @@ function exFull(e,i,d,live){
       cells=(e.t==='c'?inp('kg',ls?ls.kg:''):'')+inp('r',ls?ls.r:(e.t==='t'?topRep(target):botRep(target)))}
     h+='<div class="set'+(lab&&lab.length===1?' one':'')+(s.done?' done':'')+'"><span class="n">'+(j+1)+'</span>'+cells+'<button class="tick" data-act="tick" data-ex="'+i+'" data-set="'+j+'" aria-label="Set done">✓</button></div>'});
   return h+'<div class="ebt"><button data-act="addset" data-ex="'+i+'">+ Set</button><button data-act="rest" data-s="'+(e.rest||60)+'">Rest '+(e.rest||60)+' s</button></div>'+
-    '<div class="emore"><button data-act="swap" data-ex="'+i+'">⇄ Swap</button>'+(e.sets.length>1?'<button data-act="delset" data-ex="'+i+'">− Set</button>':'')+'<button class="danger" data-act="rmtoday" data-ex="'+i+'">Remove</button></div></div>';
+    '<div class="emore"><button data-act="swap" data-ex="'+i+'">⇄ Swap</button>'+(e.sets.length>1?'<button data-act="delset" data-ex="'+i+'">− Set</button>':'')+'<button class="danger" data-act="rmtoday" data-ex="'+i+'">Remove</button></div>'+
+    (exStatus(e)==='done'?'<button class="exfin on" data-act="exdone" data-ex="'+i+'">✓ Exercise finished · tap to edit</button>':'<button class="exfin" data-act="exdone" data-ex="'+i+'">✓ Finish '+esc(e.n)+'</button>')+'</div>';
 }
 function sportCard(day,wid,spDays,wk){
   const sp=day.sport||{},name=sp.name||S.plan.sportName||'Sport',isT=wid==='sport',done=!!sp.min,open=openEx==='sport';
@@ -1041,7 +1043,7 @@ function vWorkout(id){
   if(!ses.ex.length)h+='<div class="gempty">No exercises. Add one below.</div>';
   ses.ex.forEach((e,i)=>{h+=exFull(e,i,d,true)});
   h+='<button class="fin ghost" data-act="tadd">+ Add exercise</button>';
-  if(!ses.done&&hasWork(ses))h+='<button class="fin pri" data-act="finish">Finish workout · +50 XP</button>';
+  if(!ses.done)h+='<button class="fin pri" data-act="finish">🏁 Finish workout · +50 XP</button><div class="mut asv" style="text-align:center;font-size:12px;margin-top:6px">✓ Your sets save automatically as you type</div>';
   return '<div class="game">'+h+'</div>';
 }
 const SC={Chest:'#ff5a36',Back:'#3d7bff',Legs:'#a259ff',Shoulders:'#ffb000',Biceps:'#00d1c1',Triceps:'#00d1c1',Core:'#3ddc84',Cardio:'#ff3d7f',sport:'#ffd23d',water:'#3aa0ff',weight:'#ff7a45'};
@@ -1180,7 +1182,7 @@ function exCard(e,i,d){
     e.sets.forEach((s,j)=>{const ls=last&&last.sets[Math.min(j,last.sets.length-1)];
       const inp=(f,ph)=>'<input type="number" inputmode="decimal" step="any" data-ex="'+i+'" data-set="'+j+'" data-f="'+f+'" value="'+esc(s[f])+'" placeholder="'+esc(ph||'')+'" aria-label="Set '+(j+1)+' '+f+'">';
       h+='<div class="set'+(lab.length===1?' one':'')+(s.done?' done':'')+'"><span class="n">'+(j+1)+'</span>'+(e.t==='w'||e.t==='c'?inp('kg',ls?ls.kg:''):'')+inp('r',ls?ls.r:(e.t==='t'?topRep(e.target):''))+'<button class="tick" data-act="tick" data-ex="'+i+'" data-set="'+j+'" aria-label="Set done">✓</button></div>'});
-    h+='<div class="tact"><button data-act="addset" data-ex="'+i+'">+ Set</button>'+(e.sets.length>1?'<button data-act="delset" data-ex="'+i+'">− Set</button>':'')+'<button data-act="swap" data-ex="'+i+'">⇄ Swap</button><button data-act="skipex" data-ex="'+i+'">'+(e.skip?'Unskip':'Skip')+'</button></div></div>'}
+    h+='<div class="tact"><button data-act="addset" data-ex="'+i+'">+ Set</button>'+(e.sets.length>1?'<button data-act="delset" data-ex="'+i+'">− Set</button>':'')+'<button data-act="swap" data-ex="'+i+'">⇄ Swap</button><button data-act="skipex" data-ex="'+i+'">'+(e.skip?'Unskip':'Skip')+'</button></div><button class="exfin" data-act="exdone" data-ex="'+i+'">✓ Finish exercise</button></div>'}
   return h+'</div>';
 }
 function dailyCard(k,day,wid){
@@ -2110,8 +2112,13 @@ function importOld(o){
 /* ---------- events ---------- */
 function curSes(){const d=today(),day=dayOf(d);if(!day.ses){day.ses=sessionFor(d);}return day.ses}
 let inT=null;
+var lsT=null;
+function saveNow(){try{clearTimeout(lsT);if(inT){clearTimeout(inT);inT=null;touch(today())}else LSsave();if(dirty.size)flush()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveNow()});
+addEventListener('pagehide',saveNow);
+document.addEventListener('focusout',ev=>{const t=ev.target;if(t&&t.dataset&&t.dataset.ex!==undefined&&t.dataset.f)saveNow()});
 document.addEventListener('input',ev=>{const t=ev.target;
-  if(t.dataset.ex!==undefined&&t.dataset.f){const s=curSes(),ex=s.ex[+t.dataset.ex];ex.sets[+t.dataset.set][t.dataset.f]=t.dataset.f==='kg'&&ex.t==='w'?fromU(t.value,exU(ex.n).u):t.value;if(!s.start)s.start=Date.now();clearTimeout(inT);inT=setTimeout(()=>touch(today()),500);return}
+  if(t.dataset.ex!==undefined&&t.dataset.f){const s=curSes(),ex=s.ex[+t.dataset.ex];ex.sets[+t.dataset.set][t.dataset.f]=t.dataset.f==='kg'&&ex.t==='w'?fromU(t.value,exU(ex.n).u):t.value;if(!s.start)s.start=Date.now();dayOf(today()).updated=Date.now();clearTimeout(lsT);lsT=setTimeout(LSsave,120);clearTimeout(inT);inT=setTimeout(()=>{inT=null;touch(today())},500);return}
   if(t.id==='fq'){fq=t.value;pendF=null;const pos=t.selectionStart;render();const n=$('#fq');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}return}
   if(t.id==='phs'){phStop();phShow(+t.value);return}
   if(t.id==='pkq'){pk.q=t.value;const pos=t.selectionStart;render();const n=$('#pkq');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}return}
@@ -2207,6 +2214,7 @@ document.addEventListener('click',ev=>{
     const last=lastFor(e.n,d);let miss=false;
     e.sets.forEach((z,j)=>{const ls=last&&last.sets[Math.min(j,last.sets.length-1)];if(!z.r&&!z.kg){if(ls){z.kg=ls.kg||'';z.r=ls.r||''}else if(e.t==='t'){z.r=String(topRep(e.target))}}if(z.r||z.kg)z.done=true;else miss=true});
     e.skip=false;if(!s.start)s.start=Date.now();touch(d);
+    if(miss&&e.sets.some(z=>z.done)){e.sets=e.sets.filter(z=>z.done);miss=false;touch(d)}
     if(miss){openEx=i;toast('Enter your sets, then tick them')}else{toast(e.n+' done · +'+e.sets.length*5+' XP');openEx=null}
     render();return}
   if(a==='dailycb'){const k=b.dataset.k,day=dayOf(d);
