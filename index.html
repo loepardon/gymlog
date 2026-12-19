@@ -1054,6 +1054,12 @@ function vPrivacy(){
    (ph?'<div class="it"><div><b>Delete all body photos</b><div class="mut">'+ph+' photo'+(ph>1?'s':'')+' saved</div></div><button class="ghost nf danger" data-act="phdelall" style="min-height:36px;font-size:13px">Delete</button></div>':'')+
    (fbUser?'<div class="it"><div><b>Delete my account</b><div class="mut">Erase your PUSH account and all its data</div></div><button class="ghost nf danger" data-act="delopen" style="min-height:36px;font-size:13px">Delete…</button></div>':'')+
    '<div class="it"><div class="mut" style="font-size:12.5px">Questions or requests about your data: <a href="mailto:gkofficialcompany01@gmail.com">gkofficialcompany01@gmail.com</a></div></div></div>';
+  h+='<h2>Credits &amp; licences</h2><div class="card pv">'+
+   '<div class="it" style="display:block"><b>Pictures &amp; icons</b><div class="mut" style="font-size:13px">Exercise, skill and coach pictures, icons and the PUSH logo were made for PUSH. Exercise videos open on YouTube and belong to their creators.</div></div>'+
+   '<div class="it" style="display:block"><b>Food values</b><div class="mut" style="font-size:13px">Indian Food Composition Tables 2017 — Longvah T, Ananthan R, Bhaskarachary K, Venkaiah K. National Institute of Nutrition (ICMR), Hyderabad.<br>Indian Nutrient Databank (INDB) — Vijayakumar A, Dubasi HB, Awasthi A, Jaacks LM. Anuvaad Solutions, 2024.</div></div>'+
+   '<div class="it" style="display:block"><b>Barcode products</b><div class="mut" style="font-size:13px">Product data from <a href=\"https://world.openfoodfacts.org\" target=\"_blank\" rel=\"noopener\">Open Food Facts</a>, available under the Open Database License (ODbL).</div></div>'+
+   '<div class="it" style="display:block"><b>Body scan</b><div class="mut" style="font-size:13px">Pose detection by Google MediaPipe — Apache License 2.0.</div></div>'+
+   '<div class="it" style="display:block"><b>Software</b><div class="mut" style="font-size:13px">ZXing barcode library — Apache 2.0 · three.js — MIT · Firebase SDK — Apache 2.0 · Barlow and Barlow Condensed fonts — SIL Open Font License 1.1.</div></div>'+'</div>';
   return h;
 }
 function vDelSheet(){if(!delSh)return '';
