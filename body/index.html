@@ -33,7 +33,7 @@ label{font-weight:500;font-size:14px;display:block;color:var(--mut)}input,select
 <section id="v-home">
 <div class="c" id="tiles"></div>
 <div class="c"><div class="hd"><svg class="i au" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 2.800v4M16 2.800v4"/></svg><h2 id="lt">Log today’s weight</h2><input type="date" id="day" aria-label="Date"></div>
-<div class="log"><button id="minus" aria-label="0.1 kg less">−</button><div class="kg"><input id="kg" type="number" inputmode="decimal" step="0.1" min="35" max="220" placeholder="0.0" aria-label="Weight in kg"><span>kg</span></div><button id="plus" aria-label="0.1 kg more">+</button><button class="go" id="logit"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 12.500l5 5 10-11"/></svg><span>Save weight</span></button></div><p id="lm" role="status" class="mut" hidden></p></div>
+<div class="log"><button id="minus" aria-label="0.1 kg less">−</button><div class="kg"><input id="kg" type="number" inputmode="decimal" step="0.01" min="35" max="220" placeholder="0.00" aria-label="Weight in kg"><span>kg</span></div><button id="plus" aria-label="0.1 kg more">+</button><button class="go" id="logit"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 12.500l5 5 10-11"/></svg><span>Save weight</span></button></div><p id="lm" role="status" class="mut" hidden></p></div>
 <style>
 #gset{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.200fr);gap:10px;margin-top:14px}#gset .go{min-height:52px;font-size:19px;padding:0 8px}#gnow{margin-top:10px}#gnow .r{display:flex;justify-content:space-between;align-items:baseline;gap:10px}#gnow b{font:italic 800 34px/1.1 var(--bc)}#gnow .r span{font:800 21px var(--bc);color:var(--up);text-align:right}
 #gbar{height:12px;border-radius:6px;background:rgba(255,255,255,.09);overflow:hidden;margin:8px 0 6px}#gbar i{display:block;height:100%;border-radius:6px;background:var(--up);box-shadow:0 0 12px rgba(62,207,142,.5)}#gedit{min-height:44px;font-size:17px}.gx{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -380,7 +380,7 @@ $('rescan').onclick=()=>fill(true);
 /* ---- saved data: daily weights and scans ---- */
 let W=[],metric='weight',pickd=null;
 const pad2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()),today=()=>iso(new Date()),dt=d=>{const[y,m,q]=d.split('-').map(Number);return new Date(y,m-1,q)},shift=(d,n)=>{const x=dt(d);x.setDate(x.getDate()+n);return iso(x)},gap=(a,b)=>Math.round((dt(b)-dt(a))/864e5),nice=d=>dt(d).toLocaleDateString('en-US',{month:'short',day:'numeric'});
-const f1=x=>(Math.round(x*10)/10).toFixed(1);
+const f1=x=>(Math.round(x*10)/10).toFixed(1);const f2=x=>(Math.round(x*100)/100).toFixed(2);const fw=x=>metric==='weight'?f2(x):f1(x);
 const coll=k=>k=='w'?store.p+'/lists/weights':store.p,key=(k,o)=>k=='w'?'w'+o.d:'s'+o.t;
 const put=(k,o)=>store?store.db.doc(coll(k)+'/'+key(k,o)).set(o):(ls.set(k=='w'?'bodyscan-weights':'bodyscan-hist',k=='w'?W:hist),Promise.resolve());
 const rm=(k,o)=>store?store.db.doc(coll(k)+'/'+key(k,o)).delete():(ls.set(k=='w'?'bodyscan-weights':'bodyscan-hist',k=='w'?W:hist),Promise.resolve());
@@ -395,12 +395,12 @@ const gnote=(t,bad)=>{$('gm').textContent=t;$('gm').hidden=!t;$('gm').style.colo
 const putG=g=>{if(store){const d=store.db.doc(store.p+'/lists/settings/goal');return g?d.set(g):d.delete()}ls.set('bodyscan-goal',g);return Promise.resolve()};
 async function setG(g){const old=goal;goal=g;gopen=false;home();try{await putG(g);return true}catch(e){console.warn(e);goal=old;home();gnote('Could not save. Check your connection and try again.',true);return false}}
 function showG(){const on=!!goal&&!gopen,l=W[W.length-1];$('gnow').hidden=!goal;$('gset').hidden=on;$('gedit').hidden=!on;$('gx').hidden=!(goal&&gopen);if(!goal)return;
-  $('gv').textContent=f1(goal.w)+' kg';if(!l){$('gleft').textContent='';$('gbar').firstChild.style.width='0';$('gs').textContent='Save your weight to see how far you have to go.';return}
+  $('gv').textContent=f2(goal.w)+' kg';if(!l){$('gleft').textContent='';$('gbar').firstChild.style.width='0';$('gs').textContent='Save your weight to see how far you have to go.';return}
   const st=goal.start||l.w,up=goal.w>st,left=up?goal.w-l.w:l.w-goal.w,done=left<.05,pc=done?100:Math.max(0,Math.min(100,Math.abs(goal.w-st)<.05?0:(l.w-st)/(goal.w-st)*100));
-  $('gleft').textContent=done?'Goal reached':f1(left)+' kg to '+(up?'gain':'lose');$('gbar').firstChild.style.width=pc+'%';$('gs').textContent=`${Math.round(pc)}% done. Started at ${f1(st)} kg, now ${f1(+l.w)} kg.`}
+  $('gleft').textContent=done?'Goal reached':f2(left)+' kg to '+(up?'gain':'lose');$('gbar').firstChild.style.width=pc+'%';$('gs').textContent=`${Math.round(pc)}% done. Started at ${f2(st)} kg, now ${f2(+l.w)} kg.`}
 $('gsave').onclick=async()=>{const w=Math.round(num('gkg')*10)/10,l=W[W.length-1];if(!(w>=35&&w<=220))return gnote('Enter a goal from 35 to 220 kg.',true);gnote('');
   if(await setG({w,start:l?+l.w:null,t:Date.now()}))gnote(bmi(w)&&bmi(w)<18.5?'Goal saved. It is below the healthy BMI range for your height (18.5), so check with a doctor first.':'')};
-$('gedit').onclick=()=>{gopen=true;$('gkg').value=f1(goal.w);gnote('');showG();$('gkg').focus()};$('gcancel').onclick=()=>{gopen=false;gnote('');showG()};$('gdel').onclick=()=>{$('gkg').value='';gnote('');setG(null)};
+$('gedit').onclick=()=>{gopen=true;$('gkg').value=f2(goal.w);gnote('');showG();$('gkg').focus()};$('gcancel').onclick=()=>{gopen=false;gnote('');showG()};$('gdel').onclick=()=>{$('gkg').value='';gnote('');setG(null)};
 
 /* ---- food log ---- */
 let FOODS=null,FE=[],FG={},sel=null,recent=[];const MEAL={b:'Breakfast',l:'Lunch',s:'Snack',d:'Dinner'};
@@ -519,9 +519,9 @@ const bmi=w=>num('ht')>=130?w/(num('ht')/100)**2:null;
 const scans=k=>{const m={};for(const s of[...hist].sort((a,b)=>a.t-b.t))m[iso(new Date(s.t))]=+s[k];return Object.entries(m).map(([d,v])=>({d,v})).sort((a,b)=>a.d<b.d?-1:1)};
 const M={weight:{n:'Weight',u:' kg',i:'scale',get:()=>W.map(x=>({d:x.d,v:+x.w}))},fat:{n:'Body fat',u:' %',i:'pct',get:()=>scans('bf')},lean:{n:'Lean mass',u:' kg',i:'arm',good:1,get:()=>scans('lean')},bmi:{n:'BMI',u:'',i:'gauge',get:()=>bmi(70)?W.map(x=>({d:x.d,v:bmi(+x.w)})):[]}};
 function home(){
-  $('tiles').innerHTML=Object.entries(M).map(([k,m])=>{const a=m.get(),l=a[a.length-1];return`<button data-m="${k}" aria-pressed="${k==metric}">${IMAP[m.i]?'<i class="ico i" style="--i:var(--ic-'+IMAP[m.i]+')" aria-hidden="true"></i>':'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+ICON[m.i]+'</svg>'}<span><small>${m.n}</small><b>${l?f1(l.v)+m.u:'–'}</b></span></button>`}).join('');
+  $('tiles').innerHTML=Object.entries(M).map(([k,m])=>{const a=m.get(),l=a[a.length-1];return`<button data-m="${k}" aria-pressed="${k==metric}">${IMAP[m.i]?'<i class="ico i" style="--i:var(--ic-'+IMAP[m.i]+')" aria-hidden="true"></i>':'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+ICON[m.i]+'</svg>'}<span><small>${m.n}</small><b>${l?(k==='weight'?f2(l.v):f1(l.v))+m.u:'–'}</b></span></button>`}).join('');
   $('tt').textContent='Daily '+M[metric].n.replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase());M.weight.good=M.bmi.good=goal&&goal.start?+(goal.w>goal.start):0;plot();cmp();comp();showG();showFood();
-  const all=[...W.map(o=>({k:'w',o,d:o.d,t:f1(+o.w)+' kg'})),...hist.map(o=>({k:'s',o,d:iso(new Date(o.t)),t:`Scan: ${f1(+o.bf)}% fat, ${f1(+o.mus)} kg muscle`}))].sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
+  const all=[...W.map(o=>({k:'w',o,d:o.d,t:f2(+o.w)+' kg'})),...hist.map(o=>({k:'s',o,d:iso(new Date(o.t)),t:`Scan: ${f1(+o.bf)}% fat, ${f1(+o.mus)} kg muscle`}))].sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
   $('hist').replaceChildren(...(all.length?all.map(x=>{const r=document.createElement('div');r.className='row';for(const t of[nice(x.d)+', '+x.d.slice(0,4),x.t]){const s=document.createElement('span');s.textContent=t;r.append(s)}const b=document.createElement('button');b.textContent='×';b.setAttribute('aria-label','Delete entry from '+nice(x.d));b.onclick=()=>del(x.k,x.o);r.append(b);return r}):[Object.assign(document.createElement('p'),{className:'mut',textContent:'Nothing saved yet.'})]))}
 function plot(stay){ /* one point per day, seven days on screen, swipe for older days */
   const el=$('plot'),m=M[metric],end=today(),P=m.get().filter(p=>p.d<=end&&gap(p.d,end)<366);el.classList.toggle('no',!P.length);
@@ -535,26 +535,26 @@ function plot(stay){ /* one point per day, seven days on screen, swipe for older
   if(P.length>1)o+=`<path d="${ln}L${x(P[P.length-1].d)} ${y(lo)}L${x(P[0].d)} ${y(lo)}Z" fill="url(#gr)"/><path d="${ln}" fill="none" stroke="#6f8bff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
   const sel=P.find(p=>p.d==pickd)||P[P.length-1],by=Object.fromEntries(P.map(p=>[p.d,p]));
   for(let i=0;i<days;i++){const d=shift(from,i),n=nice(d).split(' '),q=by[d];o+=`<text x="${x(d)}" y="${Hh-24}" text-anchor="middle">${dw>=40||n[1]=='1'||(days-1-i)%7==6?n.join(' '):n[1]}</text>`;
-    if(q){o+=`<text class="v" x="${x(d)}" y="${Hh-5}" text-anchor="middle">${f1(q.v)}</text>`;if(q!=sel)o+=`<circle cx="${x(d)}" cy="${y(q.v)}" r="4.500" fill="#0c0f22" stroke="#6f8bff" stroke-width="2.500"/>`}}
-  const sx=x(sel.d),sy=y(sel.v),t=f1(sel.v)+m.u,w=t.length*7.4+20,bx=Math.max(2,Math.min(Wd-w-2,sx-w/2));
+    if(q){o+=`<text class="v" x="${x(d)}" y="${Hh-5}" text-anchor="middle">${fw(q.v)}</text>`;if(q!=sel)o+=`<circle cx="${x(d)}" cy="${y(q.v)}" r="4.500" fill="#0c0f22" stroke="#6f8bff" stroke-width="2.500"/>`}}
+  const sx=x(sel.d),sy=y(sel.v),t=fw(sel.v)+m.u,w=t.length*7.4+20,bx=Math.max(2,Math.min(Wd-w-2,sx-w/2));
   o+=`<circle cx="${sx}" cy="${sy}" r="9" fill="#6f8bff55"/><circle cx="${sx}" cy="${sy}" r="5.500" fill="#fff" stroke="#6f8bff" stroke-width="2"/><rect x="${bx}" y="${sy-42}" width="${w}" height="28" rx="9" fill="#141938" stroke="#6f8bff" stroke-width="1.500"/><path d="M${sx-5} ${sy-14.5}L${sx} ${sy-8.500}L${sx+5} ${sy-14.5}Z" fill="#6f8bff"/><text class="v" x="${bx+w/2}" y="${sy-23}" text-anchor="middle">${t}</text>`;
-  el.innerHTML=`<svg class="ax" width="${L}" height="${Hh}" aria-hidden="true">${ax}</svg><div class="sw" tabindex="0" role="group" aria-label="Daily chart, scroll sideways for older days"><svg width="${Wd}" height="${Hh}" role="img" aria-label="Daily ${m.n}, latest ${f1(P[P.length-1].v)}${m.u}">${o}</svg></div>`;
+  el.innerHTML=`<svg class="ax" width="${L}" height="${Hh}" aria-hidden="true">${ax}</svg><div class="sw" tabindex="0" role="group" aria-label="Daily chart, scroll sideways for older days"><svg width="${Wd}" height="${Hh}" role="img" aria-label="Daily ${m.n}, latest ${fw(P[P.length-1].v)}${m.u}">${o}</svg></div>`;
   const sw=el.lastChild;sw.scrollLeft=stay&&old!=null?old:Wd;
   sw.firstChild.onclick=e=>{const X=e.clientX-sw.firstChild.getBoundingClientRect().left;pickd=P.reduce((a,b)=>Math.abs(x(b.d)-X)<Math.abs(x(a.d)-X)?b:a).d;plot(true)}}
 function cmp(){const m=M[metric],a=m.get(),l=a[a.length-1];$('cmpr').hidden=!l;if(!l)return;
   const pr=a[a.length-2],wk=[...a].reverse().find(p=>gap(p.d,l.d)>=7),ago=(p)=>{const g=gap(p.d,l.d);return l.d==today()&&g==1?'yesterday':nice(p.d)};
-  const box=(p,none)=>{if(!p)return`<div><b>–</b><small>${none}</small></div>`;const v=Math.round((+f1(l.v)-+f1(p.v))*10)/10,c=!v?'var(--ink)':(v>0)==!!m.good?'var(--up)':'var(--au)';return`<div><b style="color:${c}">${v>0?'↑ +':v<0?'↓ −':''}${f1(Math.abs(v))}${m.u}</b><small>vs ${ago(p)} (${f1(p.v)})</small></div>`};
-  $('cmpr').innerHTML=`<div><b>${f1(l.v)}${m.u}</b><small>${l.d==today()?'Today':nice(l.d)}</small></div>`+box(pr,'No earlier entry')+box(wk,'Nothing from 7 days before')}
+  const box=(p,none)=>{if(!p)return`<div><b>–</b><small>${none}</small></div>`;const v=Math.round((+fw(l.v)-+fw(p.v))*100)/100,c=!v?'var(--ink)':(v>0)==!!m.good?'var(--up)':'var(--au)';return`<div><b style="color:${c}">${v>0?'↑ +':v<0?'↓ −':''}${fw(Math.abs(v))}${m.u}</b><small>vs ${ago(p)} (${fw(p.v)})</small></div>`};
+  $('cmpr').innerHTML=`<div><b>${fw(l.v)}${m.u}</b><small>${l.d==today()?'Today':nice(l.d)}</small></div>`+box(pr,'No earlier entry')+box(wk,'Nothing from 7 days before')}
 function comp(){const s=[...hist].sort((a,b)=>b.t-a.t)[0],d=$('donut');d.classList.toggle('no',!s);d.style.setProperty('--p',s?+s.bf:0);
   d.innerHTML=`<b>${s?f1(+s.bf)+'%':'–'}</b><small>Body fat</small>`;$('lu').textContent=s?'Last updated '+new Date(s.t).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'No scan yet. Use two photos or a tape measure.';
-  const r=s?[['#ffb020','Body fat',`${f1(+s.bf)}% (${f1(+s.fat)} kg)`],['#4c6fff','Lean mass',`${f1(100-s.bf)}% (${f1(+s.lean)} kg)`],['#ff3b47','Muscle, part of lean',`${f1(+s.mus)} kg`],['#9aa1c7','Total weight',`${f1(+s.wt)} kg`]]:[['#ffb020','Body fat','–'],['#4c6fff','Lean mass','–'],['#ff3b47','Muscle, part of lean','–'],['#9aa1c7','Total weight','–']];
+  const r=s?[['#ffb020','Body fat',`${f1(+s.bf)}% (${f1(+s.fat)} kg)`],['#4c6fff','Lean mass',`${f1(100-s.bf)}% (${f1(+s.lean)} kg)`],['#ff3b47','Muscle, part of lean',`${f1(+s.mus)} kg`],['#9aa1c7','Total weight',`${f2(+s.wt)} kg`]]:[['#ffb020','Body fat','–'],['#4c6fff','Lean mass','–'],['#ff3b47','Muscle, part of lean','–'],['#9aa1c7','Total weight','–']];
   $('lg').innerHTML=r.map(q=>`<div><i style="background:${q[0]}"></i><span>${q[1]}<b>${q[2]}</b></span></div>`).join('')}
 $('tiles').onclick=e=>{const b=e.target.closest('[data-m]');if(b){metric=b.dataset.m;pickd=null;home();document.querySelector(`[data-m=${metric}]`).focus()}};
-function logday(){const d=$('day').value||today(),q=W.find(x=>x.d==d),l=[...W].reverse().find(x=>x.d<=d)||W[0];$('kg').value=q||l?f1(+(q||l).w):'';$('lt').textContent=d==today()?'Log today’s weight':'Log weight';$('logit').lastElementChild.textContent=q?'Update weight':'Save weight'}
+function logday(){const d=$('day').value||today(),q=W.find(x=>x.d==d),l=[...W].reverse().find(x=>x.d<=d)||W[0];$('kg').value=q||l?f2(+(q||l).w):'';$('lt').textContent=d==today()?'Log today’s weight':'Log weight';$('logit').lastElementChild.textContent=q?'Update weight':'Save weight'}
 $('day').max=$('day').value=today();$('day').onchange=()=>{if(!$('day').value||$('day').value>today())$('day').value=today();note('');logday()};
-for(const[i,n]of[['minus',-.1],['plus',.1]])$(i).onclick=()=>{const v=num('kg');$('kg').value=f1(Math.max(35,Math.min(220,(v>0?v:70)+(v>0?n:0))))};
-$('logit').onclick=async()=>{const w=num('kg'),d=$('day').value||today();if(!(w>=35&&w<=220))return note('Enter a weight from 35 to 220 kg.',true);const v=Math.round(w*10)/10;metric='weight';pickd=null;$('logit').disabled=true;const ok=await setW(d,v);$('logit').disabled=false;
-  if(ok){if(W[W.length-1].d==d){$('wt').value=v;calc()}logday()}note(ok?`Saved ${f1(v)} kg for ${d==today()?'today':nice(d)}.`:'Could not save. Check your connection and try again.',!ok)};
+for(const[i,n]of[['minus',-.1],['plus',.1]])$(i).onclick=()=>{const v=num('kg');$('kg').value=f2(Math.max(35,Math.min(220,(v>0?v:70)+(v>0?n:0))))};
+$('logit').onclick=async()=>{const w=num('kg'),d=$('day').value||today();if(!(w>=35&&w<=220))return note('Enter a weight from 35 to 220 kg.',true);const v=Math.round(w*100)/100;metric='weight';pickd=null;$('logit').disabled=true;const ok=await setW(d,v);$('logit').disabled=false;
+  if(ok){if(W[W.length-1].d==d){$('wt').value=v;calc()}logday()}note(ok?`Saved ${f2(v)} kg for ${d==today()?'today':nice(d)}.`:'Could not save. Check your connection and try again.',!ok)};
 async function saveScan(){const r=x=>Math.round(x*10)/10,s={t:Date.now(),bf:r(R.bf),mus:r(R.mus),fat:r(R.fat),lean:r(R.lean),wt:R.wt,waist:R.waist,how:R.how};hist.push(s);
   try{await put('s',s)}catch(e){console.warn(e);hist=hist.filter(x=>x!==s);ask('Could not save. Check your connection and try again.');return false}
   if(!W.some(x=>x.d==today()))await setW(today(),r(R.wt));R.saved=1;home();logday();return true}
@@ -754,4 +754,5 @@ html.lt .ta li{background:#f1f3fb;color:var(--ink)}html.lt #tiles small{color:va
 <script>
 (()=>{const R=document.documentElement;function ap(){let lt=false;try{const t=parent!==window&&parent.document.documentElement.getAttribute('data-theme');lt=t?t==='light':matchMedia('(prefers-color-scheme: light)').matches}catch(e){lt=matchMedia('(prefers-color-scheme: light)').matches}R.classList.toggle('lt',lt);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=lt?'#f4f6fc':'#0c0f22'}
 ap();try{if(parent!==window)new MutationObserver(ap).observe(parent.document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}matchMedia('(prefers-color-scheme: light)').addEventListener('change',ap)})();
-</script></body></html>
+</script><script>document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,a,[role=button],label');try{if(b&&window.parent!==window&&parent.fx)parent.fx('tap')}catch(x){}},true)</script>
+</body></html>
