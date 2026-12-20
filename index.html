@@ -166,6 +166,10 @@ button.eth{padding:0;cursor:pointer;flex:none}
 .cdr i{font-style:normal;font-size:11px;margin-left:4px}.cdr i.up{color:#2bd38a}.cdr i.dn{color:#ff7a59}
 .cdn{font-size:12.5px;opacity:.65;margin-top:6px}
 .copick label.row input[type=checkbox]{width:22px!important;height:22px!important;min-height:0!important;flex:none;padding:0!important;margin:0;accent-color:#e8322b}
+
+.obsug{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 8px;margin-bottom:12px;border-radius:18px;background:color-mix(in srgb,var(--cc) 14%,transparent);border:1.5px solid color-mix(in srgb,var(--cc) 55%,transparent)}
+.obsug img{height:64px;width:auto;flex:none}.obsug b{display:block;font:900 italic 19px 'Barlow Condensed',sans-serif}.obsug span{font-size:13px;opacity:.75}
+.obst{font:800 11px/1.6 system-ui,sans-serif!important;display:inline-block;font-style:normal;font-size:11px;letter-spacing:.3px;margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--cc);color:#fff;vertical-align:middle;white-space:nowrap}
 </style><link rel="preload" as="image" href="img/ui/logo.webp"></head><body><div id="splash" aria-hidden="true"><div class="spg"></div><div class="spw"><img class="spl" src="img/ui/logo.webp" alt="" fetchpriority="high"><div class="spt">Train · Track · Level up</div><div class="spb"><i></i></div><div class="spp">Loading…</div></div></div>
 <script>(function(){var s=document.getElementById('splash'),bar=s.querySelector('.spb i'),t0=Date.now(),done=0,ready=0,n=0;
 var C=["img/p-mark.webp", "img/coach/balance.webp", "img/coach/cheer.webp", "img/coach/clap.webp", "img/coach/flex.webp", "img/coach/laugh.webp", "img/coach/left.webp", "img/coach/right.webp", "img/coach/serious.webp", "img/coach/think.webp", "img/coach/thumb.webp", "img/coach/water.webp", "img/coach/wave.webp", "img/coach/welcome.webp", "img/coach/wow.webp", "img/cut/arms.webp", "img/cut/back-biceps.webp", "img/cut/cardio.webp", "img/cut/chest-triceps.webp", "img/cut/core.webp", "img/cut/full-body.webp", "img/cut/legs.webp", "img/cut/lower-body.webp", "img/cut/pull.webp", "img/cut/push.webp", "img/cut/shoulders-core.webp", "img/cut/upper-body.webp", "img/w/arms.jpg", "img/w/back-biceps.jpg", "img/w/cardio.jpg", "img/w/chest-triceps.jpg", "img/w/core.jpg", "img/w/full-body.jpg", "img/w/legs.jpg", "img/w/lower-body.jpg", "img/w/pull.jpg", "img/w/push.jpg", "img/w/shoulders-core.jpg", "img/w/upper-body.jpg", "img/oc/arms.webp", "img/oc/back-biceps.webp", "img/oc/cardio.webp", "img/oc/chest-triceps.webp", "img/oc/core.webp", "img/oc/full-body.webp", "img/oc/legs.webp", "img/oc/lower-body.webp", "img/oc/pull.webp", "img/oc/push.webp", "img/oc/shoulders-abs.webp", "img/oc/upper-body.webp", "img/ui/complete.jpg", "img/ui/hero.jpg", "img/ui/logo.webp", "img/ui/welcome.jpg", "img/cs/bucky.webp", "img/cs/kiara.webp", "img/cs/sara.webp", "img/cs/kiki.webp", "img/cs/rocky.webp", "img/cs/neo.webp", "img/cs/tia.webp", "img/cs/bucky-select.webp", "img/cs/kiara-select.webp", "img/cs/sara-select.webp", "img/cs/kiki-select.webp", "img/cs/rocky-select.webp", "img/cs/neo-select.webp", "img/cs/tia-select.webp"],K=["img/sk/adv-tuck-back-lever.webp", "img/sk/adv-tuck-lever.webp", "img/sk/adv-tuck-planche.webp", "img/sk/archer-pull-up.webp", "img/sk/archer-push-up.webp", "img/sk/assisted-one-arm-pull-up.webp", "img/sk/assisted-pistol.webp", "img/sk/back-lever.webp", "img/sk/band-chin-up.webp", "img/sk/bench-dip.webp", "img/sk/box-pistol.webp", "img/sk/box-squat.webp", "img/sk/chest-to-bar.webp", "img/sk/chin-up.webp", "img/sk/dead-hang.webp", "img/sk/diamond-push-up.webp", "img/sk/dragon-flag-negative.webp", "img/sk/dragon-flag.webp", "img/sk/explosive-pull-up.webp", "img/sk/frog-stand.webp", "img/sk/front-lever.webp", "img/sk/german-hang.webp", "img/sk/glute-bridge.webp", "img/sk/handstand-push-up.webp", "img/sk/handstand.webp", "img/sk/hanging-leg-raise.webp", "img/sk/human-flag.webp", "img/sk/incline-push-up.webp", "img/sk/knee-push-up.webp", "img/sk/l-sit.webp", "img/sk/lying-leg-raise.webp", "img/sk/muscle-up.webp", "img/sk/negative-dip.webp", "img/sk/negative-pull-up.webp", "img/sk/nordic-curl.webp", "img/sk/one-arm-negative.webp", "img/sk/one-arm-pull-up.webp", "img/sk/one-arm-push-up.webp", "img/sk/one-leg-back-lever.webp", "img/sk/one-leg-l-sit.webp", "img/sk/one-leg-lever.webp", "img/sk/parallel-dip.webp", "img/sk/pike-push-up.webp", "img/sk/pistol-squat.webp", "img/sk/planche-lean.webp", "img/sk/pull-up.webp", "img/sk/push-up.webp", "img/sk/ring-dip.webp", "img/sk/scapular-pull.webp", "img/sk/side-plank.webp", "img/sk/single-leg-bridge.webp", "img/sk/skin-the-cat.webp", "img/sk/straddle-flag.webp", "img/sk/straddle-planche.webp", "img/sk/straight-bar-dip.webp", "img/sk/tuck-back-lever.webp", "img/sk/tuck-dragon-flag.webp", "img/sk/tuck-flag.webp", "img/sk/tuck-lever.webp", "img/sk/tuck-planche.webp", "img/sk/tuck-sit.webp", "img/sk/typewriter-pull-up.webp", "img/sk/uneven-push-up.webp", "img/sk/v-sit.webp", "img/sk/vertical-flag.webp", "img/sk/wall-handstand.webp", "img/sk/wall-push-up.webp", "img/sk/wall-walk.webp", "img/sk/weighted-pull-up.webp"],all=C.concat(K),tot=all.length;window.__pre=[];
@@ -1073,6 +1077,7 @@ function vAiAsk(){if(!aiAsk)return '';
 function vPrivacy(){
   const ph=Object.keys(PH).filter(k=>PH[k]).length,c=S.consent||{};const fd=t=>t?new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'—';
   let h='<h2>Help</h2><div class="card"><div class="row" style="align-items:center;gap:12px"><img src="img/coach/wave.webp" alt="" style="height:64px"><div style="flex:1"><b>Coach Rep tips</b><div class="mut" style="font-size:13px">Replay the app tour and tips</div></div><button class="ghost nf" data-act="coachreset">Show again</button>'+(LIVE_HOST?'':'<button class="ghost" style="margin-left:8px" data-act="obdemo">Preview new user</button>')+'</div><label class="row" style="margin-top:10px;align-items:center;gap:10px"><input type="checkbox" data-act="coachquiet" '+(cSeen().quiet?'':'checked')+'> Coach talks after each set</label></div>'+
+   '<h2>Sound &amp; haptics</h2><div class="card"><label class="row" style="align-items:center;gap:10px"><input type="checkbox" data-act="fxopt" data-k="s" '+(fxCfg().s?'checked':'')+'> Sound effects</label><label class="row" style="margin-top:10px;align-items:center;gap:10px"><input type="checkbox" data-act="fxopt" data-k="h" '+(fxCfg().h?'checked':'')+'> Haptic feedback (vibration on taps)</label><div class="mut" style="font-size:12.5px;margin-top:6px">Sounds follow your phone volume. On iPhone, sounds don\u2019t play when the silent switch is on.</div></div>'+
    '<h2>Skill timers</h2><div class="card"><label class="row" style="align-items:center;gap:10px"><input type="checkbox" data-act="sktopt" data-k="on" '+(sktCfg().on?'checked':'')+'> Show hold and rest timers on skills</label><label class="row" style="margin-top:10px;align-items:center;gap:10px'+(sktCfg().on?'':';opacity:.45')+'"><input type="checkbox" data-act="sktopt" data-k="lock" '+(sktCfg().lock?'checked':'')+(sktCfg().on?'':' disabled')+'> Show timer on lock screen</label><div class="mut" style="font-size:12.5px;margin-top:6px">Lock screen shows the countdown like a music player and rings even when locked. Turn off if it pauses your music.</div></div>'+'<h2>Privacy &amp; data</h2><div class="card pv">'+
    '<div class="it"><div><b>Terms &amp; Privacy</b><div class="mut">Agreed '+fd(c.terms&&c.terms.t)+'</div></div><div style="text-align:right;font-size:14px"><a href="terms.html" target="_blank" rel="noopener">Terms</a> · <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></div></div>'+
    '<div class="it"><div><b>Body photos</b><div class="mut">'+(hasPhotoOK()?'Consent given '+fd(c.photos.t):'Not allowed yet — you\'ll be asked before your first photo')+'</div></div>'+(hasPhotoOK()?'<button class="ghost nf" data-act="phcnsoff" style="min-height:36px;font-size:13px">Withdraw</button>':'')+'</div>'+
@@ -1123,6 +1128,27 @@ function vAcct(){
 }
 
 /* ---------- helpers ---------- */
+/* ---------- sound + haptics ---------- */
+const fxCfg=()=>{try{return Object.assign({s:1,h:1},JSON.parse(localStorage.getItem('gl_fx'))||{})}catch(e){return {s:1,h:1}}};
+let fxAC=null,fxSw=null,fxLast=0;
+function fxHap(p){if(!fxCfg().h)return;try{if(navigator.vibrate&&navigator.vibrate(p))return}catch(e){}
+  try{if(!fxSw){const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.cssText='position:fixed;left:-200px;top:0;opacity:0;pointer-events:none';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;l.appendChild(i);document.body.appendChild(l);fxSw=l}
+    const n=Array.isArray(p)?Math.ceil(p.length/2):1;for(let k=0;k<n;k++)setTimeout(()=>fxSw.click(),k*110)}catch(e){}}
+function fxTone(notes,type,vol){if(!fxCfg().s)return;try{fxAC=fxAC||new (window.AudioContext||window.webkitAudioContext)();if(fxAC.state==='suspended')fxAC.resume();
+  const A=fxAC,t0=A.currentTime+.005;notes.forEach(([f,at,d,f2])=>{const o=A.createOscillator(),g=A.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t0+at);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+at+d);
+    g.gain.setValueAtTime(.0001,t0+at);g.gain.exponentialRampToValueAtTime(vol||.12,t0+at+.008);g.gain.exponentialRampToValueAtTime(.0001,t0+at+d);o.connect(g).connect(A.destination);o.start(t0+at);o.stop(t0+at+d+.02)})}catch(e){}}
+function fx(k){const now=Date.now();
+  if(k==='tap'){if(now-fxLast<60)return;fxLast=now;fxHap(6);return}
+  fxLast=now;
+  if(k==='nav'){fxHap(8);fxTone([[1200,0,.025]],'sine',.018)}
+  else if(k==='toggle'){fxHap(8);fxTone([[1000,0,.025]],'sine',.018)}
+  else if(k==='set'){fxHap(15);fxTone([[1320,0,.06]],'sine',.035)}
+  else if(k==='cheer'){fxHap([20,50,20]);fxTone([[988,0,.07],[1319,.07,.1]],'sine',.035)}
+  else if(k==='finish'){fxHap([25,60,25,60,40]);fxTone([[784,0,.09],[988,.09,.09],[1319,.18,.22]],'sine',.04)}
+  else if(k==='water'){fxHap(10);fxTone([[420,0,.07,780]],'sine',.035)}
+  else if(k==='err'){fxHap([15,40,15]);fxTone([[330,0,.08]],'sine',.03)}}
+window.fx=fx;
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('button,[data-act],a,.ccc');if(!b||b===fxSw)return;if(b.closest('nav'))fx('nav');else fx('tap')},true);
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2400)};
 const curW=()=>{const ds=Object.keys(S.days).filter(k=>S.days[k].weight).sort();return ds.length?S.days[ds[ds.length-1]].weight:(S.profile?S.profile.weight:70)};
 function targets(){
@@ -1343,6 +1369,7 @@ function coachSet(s,e,si,d){try{if(cSeen().quiet)return;const st=e.sets[si],kg=n
   else if(min>=75&&dn%5===0){cat='long';pose='water'}
   else if(kg>=Math.max(60,(+S.profile.weight||70)*.9)&&Math.random()<.5){cat='heavy';pose=['wow','flex'][Math.floor(Math.random()*2)]}
   else{cat='mid';pose=['thumb','clap','right','thumb','balance','water'][Math.floor(Math.random()*6)]}
+  if(['beat','last','streak','heavy'].includes(cat))setTimeout(()=>fx('cheer'),250);
   const cl=coachLine(cat,v);if(cl){coachSay(cl,pose,coachId())}else coachSay(cPick(cat,v),pose)}catch(x){}}
 function vDone(){if(!doneSh)return '';const o=doneSh,G=gameStats();
   const cf='<div class="v2cf" aria-hidden="true">'+Array.from({length:40},(_,i)=>'<i style="left:'+((i*37)%100)+'%;background:'+['#4c6fff','#ffb020','#ff3b47','#3ecf8e','#b18cff'][i%5]+';animation-duration:'+(2.2+(i%7)*.35)+'s;animation-delay:'+((i%10)*.12)+'s"></i>').join('')+'</div>';
@@ -1596,7 +1623,7 @@ function picFor(n,g){if(VID[n])return 'img/x/'+VID[n][0]+'-t.jpg';if(PHO[n])retu
   return KM[m[0]]?'img/m/'+KM[m[0]]+'.jpg':''}
 const LB=0.45359237,UOPT=[['kg',2.5],['kg',5],['lb',10],['lb',5],['kg',1]];
 function exU(n){const x=S.exu&&S.exu[n];if(x)return x;const q=eqOf(n);return {u:'kg',st:q==='Dumbbell'?2.5:q==='Barbell'?2.5:q==='Bodyweight'?2.5:5}}
-const toU=(kg,u)=>kg===''||kg==null||isNaN(+kg)||kg===''?'':r1(u==='lb'?+kg/LB:+kg);
+const toU=(kg,u)=>kg===''||kg==null||isNaN(+kg)||kg===''?'':Math.round((u==='lb'?+kg/LB:+kg)*100)/100;
 const fromU=(v,u)=>v===''?'':String(Math.round((u==='lb'?+v*LB:+v)*1000)/1000);
 const botRep=s=>{const p=String(s).split('×');const m=String(p[1]||p[0]).match(/\d+/);return m?+m[0]:0};
 const repsOf=s=>{const p=String(s).split('×');return p[1]||p[0]};
@@ -2222,7 +2249,9 @@ function vOnboard(){
   if(k==='fit')body='<div class="obg2">'+obCard('fit','bulk','🍗','BULK','Get big')+obCard('fit','lean','✨','LEAN MUSCLE','Toned and defined')+obCard('fit','loss','🔥','FAT LOSS','Burn fat')+obCard('fit','home','🏠','HOME WORKOUT','No gym needed')+obCard('fit','str','🏋️','STRENGTH','Lift heavy')+obCard('fit','new','🌱','JUST STARTING','New to the gym')+'</div>';
   if(k==='coach'){if(!ob.coach)ob.coach=coachFor(ob);const rec=coachFor(ob);
     body=coCar(ob.coach,'obcoach',rec)+coDiff(null,ob.coach||'rep',{weight:ob.weight,height:ob.height,age:ob.age,sex:ob.sex,act:ob.act})+'<div class="obsk" style="margin-top:8px;text-align:center">Coaches are part of PUSH Pro. Rep is free for everyone.</div>'}
-  if(k==='split')body='<div class="obl">'+Object.entries(SPLITS).map(([x,s2])=>'<button class="obc obw'+(ob.split===x?' on':'')+'" data-act="osplit" data-k="'+x+'"><b>'+s2.name.toUpperCase()+'</b><span>'+s2.sub+'</span></button>').join('')+'</div>';
+  if(k==='split'){const cc=CO[ob.coach]&&ob.coach!=='rep'?ob.coach:null,cs=cc&&CO[cc].split;if(cs&&!ob.splitSet)ob.split=cs;
+    body=(cs?'<div class="obsug" style="--cc:'+CC_META[cc][2]+'"><img src="img/cs/'+cc+'-thumb.webp" alt=""><div><b>'+CO[cc].n+' suggests '+SPLITS[cs].name+'</b><span>Picked for '+CO[cc].g.toLowerCase()+'. You can still choose another.</span></div></div>':'')+
+    '<div class="obl">'+Object.entries(SPLITS).map(([x,s2])=>'<button class="obc obw'+(ob.split===x?' on':'')+'" data-act="osplit" data-k="'+x+'"><b>'+s2.name.toUpperCase()+(x===cs?' <i class="obst" style="--cc:'+CC_META[cc][2]+'">★ '+CO[cc].n.toUpperCase()+'’S PICK</i>':'')+'</b><span>'+s2.sub+'</span></button>').join('')+'</div>'}
   if(k==='sport')body='<div class="obdays">'+[1,2,3,4,5,6,0].map(i=>'<button data-act="osport" data-i="'+i+'"'+(ob.sport.includes(i)?' class="on"':'')+'>'+DOW[i]+'</button>').join('')+'</div>'+(ob.sport.length?'<label class="obf obf1" style="margin-top:16px"><span>WHICH SPORT?</span><input id="osn" value="'+esc(ob.sportName)+'"></label>':'');
   const last=st===n-1;
   return '<div class="ob2"><div class="obtop">'+(st||ob.demo?'<button class="rbk obbk" data-act="obback" aria-label="Back">'+IC.back+'</button>':'<span class="obbk"></span>')+'<img src="img/p-mark.webp" alt=""><div class="obpr"><i style="width:'+Math.round((st+1)/n*100)+'%"></i></div><small>'+(st+1)+'/'+n+'</small></div>'+
@@ -3009,6 +3038,7 @@ document.addEventListener('input',ev=>{const t=ev.target;
 });
 document.addEventListener('change',ev=>{const t=ev.target;
   if(t.dataset.act==='coplan'){if(coSh)coSh.plan=t.checked;return}
+  if(t.dataset.act==='fxopt'){const c=fxCfg();c[t.dataset.k]=t.checked?1:0;try{localStorage.setItem('gl_fx',JSON.stringify(c))}catch(e){}if(t.checked)fx('toggle');return}
   if(t.dataset.act==='sktopt'){const c=sktCfg(),k=t.dataset.k;c[k]=t.checked?1:0;try{localStorage.setItem('gl_skt',JSON.stringify(c))}catch(e){}if(k==='lock'&&!c.lock)skMediaStop();render();toast(k==='on'?(c.on?'Skill timers on':'Skill timers hidden'):(c.lock?'Lock-screen timer on':'Lock-screen timer off'));return}
   if(t.dataset.act==='coachquiet'){const o=cSeen();if(t.checked)delete o.quiet;else o.quiet=1;try{localStorage.setItem(COACH_K,JSON.stringify(o))}catch(e){}render();return}
   if(t.dataset.act==='pickw'){const d=today(),day=dayOf(d);day.pick=t.value;day.ses=null;touch(d);render();return}
@@ -3117,16 +3147,16 @@ document.addEventListener('click',ev=>{
     openEx=k;render();return}
   if(a==='tick'){const s=curSes(),e=s.ex[+b.dataset.ex],st=e.sets[+b.dataset.set];
     if(!st.done){const row=b.closest('.set');row.querySelectorAll('input').forEach(i=>{if(!i.value&&i.dataset.v){st[i.dataset.f]=i.dataset.v}});
-      if(e.t==='w'&&!st.kg&&st.r){toast('Enter the weight (kg) first');return}
+      if(e.t==='w'&&!st.kg&&st.r){fx('err');toast('Enter the weight (kg) first');return}
       if(!st.r&&!st.kg){toast('Enter '+(e.t==='w'?'weight and reps':e.t==='t'?'seconds':e.t==='c'?'minutes':'reps')+' first');return}}
-    st.done=!st.done;if(!s.start)s.start=Date.now();touch(d);if(st.done){if(exStatus(e)==='done'){openEx=null}else startRest(e.rest)}render();if(st.done)coachSet(s,e,+b.dataset.set,d);return}
+    st.done=!st.done;if(!s.start)s.start=Date.now();touch(d);if(st.done){if(exStatus(e)==='done'){openEx=null}else startRest(e.rest)}render();if(st.done){fx(exStatus(e)==='done'?'cheer':'set');coachSet(s,e,+b.dataset.set,d)}else fx('toggle');return}
   if(a==='addset'){const s=curSes(),e=s.ex[+b.dataset.ex];e.sets.push({kg:'',r:'',done:false});touch(d);render();return}
   if(a==='delset'){const s=curSes(),e=s.ex[+b.dataset.ex];if(e.sets.length>1)e.sets.pop();touch(d);render();return}
   if(a==='finish'){const s=curSes();if(!hasWork(s)){toast('Log at least one set first');return}
     s.done=true;s.end=Date.now();if(!s.start)s.start=s.end;restEnd=0;clearInterval(restT);$('#timer').style.display='none';
     const prs=s.ex.filter(e=>{const b2=Math.max(0,...e.sets.map(x=>e1rm(num(x.kg),num(x.r))));const pb=bestBefore(e.n,d);return b2&&pb&&b2>pb}).map(e=>e.n);
     let pr=null;if(prs.length){const e=s.ex.find(x=>x.n===prs[0]);let bs=null,bv=0;e.sets.forEach(z=>{const v=e1rm(num(z.kg),num(z.r));if(v>bv){bv=v;bs=z}});if(bs)pr={n:e.n,kg:num(bs.kg),r:bs.r,img:picFor(e.n,e.g)}}
-    doneSh={min:Math.max(1,Math.round((s.end-s.start)/60000)),vol:volOf(s),tgt:vTgt(s,d),sets:setsDone(s),pr,xp:50+setsDone(s)*5+prs.length*25};
+    fx('finish');doneSh={min:Math.max(1,Math.round((s.end-s.start)/60000)),vol:volOf(s),tgt:vTgt(s,d),sets:setsDone(s),pr,xp:50+setsDone(s)*5+prs.length*25};
     touch(d);render();scrollTo(0,0);return}
   if(a==='v2close'){doneSh=null;render();return}
   if(a==='v2share'){const o=doneSh;const t='💪 Workout complete on PUSH: '+o.min+' min · '+Math.round(o.vol).toLocaleString()+' kg · '+o.sets+' sets'+(o.pr?' · New PR '+o.pr.n+' '+(o.pr.kg?r1(o.pr.kg)+' kg × ':'')+o.pr.r:'')+'\nhttps://loepardon.github.io/gymlog/';
@@ -3213,7 +3243,7 @@ document.addEventListener('click',ev=>{
     fbPut(m).then(()=>{fbk={r:0,c:'Idea',busy:0,txt:''};render();toast('Thanks! Feedback sent 🙏')},()=>{const q=fbQ();q.push(m);fbQset(q);fbk={r:0,c:'Idea',busy:0,txt:''};render();toast('Saved. It will send when you\'re signed in.')});return}
   if(a==='reset'){if(!confirmReset){confirmReset=true;render();setTimeout(()=>{confirmReset=false},4000);return}
     const now=Date.now();for(const k in S.days){S.days[k]={food:[],water:0,updated:now};dirty.add(k)}S.profile=null;S.plan=null;S.tg=null;S.recent=[];S.meU=now;dirty.add('me');ob={split:'bro',sport:[],sportName:'Badminton'};LSsave();flush();confirmReset=false;render();return}
-  if(a==='osplit'){readOb();ob.split=b.dataset.k;render();return}
+  if(a==='osplit'){readOb();ob.split=b.dataset.k;ob.splitSet=1;render();return}
   if(a==='obnext'){readOb();if(!obOk())return;if(OBS[ob.step||0]==='coach'&&ob.coach!=='rep'&&!ob.trial){ob.pw=1;render();scrollTo(0,0);return}ob.step=(ob.step||0)+1;ob.dir=1;render();scrollTo(0,0);return}
   if(a==='obback'){readOb();if(ob.demo&&!(ob.step||0)){ob.stage='login';render();return}ob.step=Math.max(0,(ob.step||0)-1);ob.dir=-1;render();return}
   if(a==='obpick'){readOb();ob[b.dataset.f]=b.dataset.v;render();clearTimeout(window.__obt);window.__obt=setTimeout(()=>{if(document.querySelector('.ob2')&&ob.step<OBS.length-1){ob.step++;ob.dir=1;render()}},280);return}
@@ -3221,7 +3251,7 @@ document.addEventListener('click',ev=>{
   if(a==='pwtrial'){ob.trial=1;ob.pw=0;ob.step++;render();scrollTo(0,0);toast('7-day free trial started (preview)');return}
   if(a==='pwfree'){ob.coach='rep';ob.pw=0;ob.step++;render();scrollTo(0,0);return}
   if(a==='pwclose'){ob.pw=0;render();return}
-  if(a==='obcoach'){ob.coach=b.dataset.c;render();return}
+  if(a==='obcoach'){ob.coach=b.dataset.c;ob.splitSet=0;render();return}
   if(a==='obage'){const e=$('#oa');const v=Math.min(80,Math.max(18,(+e.value||25)+(+b.dataset.d)));e.value=v;$('#oav').textContent=v;ob.age=v;return}
   if(a==='obdemo'){ob={split:'bro',sport:[],sportName:'Badminton',step:0,demo:1,stage:'login'};cnsErr='';setOpen=0;render();scrollTo(0,0);return}
   if(a==='osport'){readOb();const i=+b.dataset.i;ob.sport=ob.sport.includes(i)?ob.sport.filter(x=>x!==i):[...ob.sport,i];render();return}
@@ -3306,6 +3336,16 @@ nav .ico{width:29px;height:29px;margin-bottom:-2px}
 .cohint{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:6px 12px 6px 6px;border-radius:999px;border:1px solid var(--line);background:light-dark(#fff,rgba(20,24,52,.7));width:max-content;max-width:100%}.cohint img{width:32px;height:32px;border-radius:50%;object-fit:cover;object-position:center 8%}.cohint span{font-size:13.5px;color:var(--mut)}.cohint b{color:var(--ink)}
 
 #csay .cav img{width:86px!important;height:86px!important;max-height:none!important;border-radius:50%!important;object-fit:cover!important;object-position:center 8%!important;border:3px solid #e8322b;animation:none!important;transform:none!important}#csay .cav{animation:figIn .35s ease-out}
+/* nav v2: stand out from page */
+nav{background:light-dark(rgba(255,255,255,.97),rgba(38,44,82,.96))!important;border:1.5px solid light-dark(rgba(20,24,48,.14),rgba(255,255,255,.16))!important;box-shadow:0 -2px 0 rgba(255,255,255,.04) inset,0 14px 34px rgba(0,0,0,.55),0 0 0 6px light-dark(rgba(0,0,0,.03),rgba(5,6,18,.55))!important}
+nav button{color:light-dark(#4a5070,#c9cde6)!important}
+nav button .ico{opacity:.9}
+nav button.on{color:#fff!important;background:linear-gradient(180deg,#ff4a3d,#d92a20)!important;box-shadow:0 6px 18px rgba(232,50,43,.45),inset 0 1px 0 rgba(255,255,255,.25)!important}
+nav button.on .ico{opacity:1;background:#fff!important}
+nav button:active{transform:scale(.95)}
+
+label.row:has(>input[type=checkbox]){justify-content:flex-start!important;text-align:left}
+label.row>input[type=checkbox]{width:22px!important;height:22px!important;min-height:0!important;flex:none!important;padding:0!important;margin:0!important;accent-color:#e8322b}
 </style>
 <script>
 (()=>{const $=i=>document.getElementById(i),K='bodyscan-water',KS='bodyscan-wset';
@@ -3317,7 +3357,7 @@ function auto(){let w=0;const W=rd('bodyscan-weights')||[];if(W.length)w=+W[W.le
 const goal=()=>{const c=cfg();return c.mode=='bottles'?c.n*c.cap:c.mode=='ml'?(+c.ml||3000):auto()};
 const val=()=>(rd(K)||{})[day()]||0;
 let dr=false,base=0,last=null,rt=0;
-function set(v){const G=goal(),o=rd(K)||{};v=Math.max(0,Math.min(Math.max(G*2,cfg().cap*20),Math.round(v/50)*50));o[day()]=v;wr(K,o);draw();clearTimeout(window.__wfs);window.__wfs=setTimeout(()=>window.__bsDirty&&__bsDirty(),1500)}
+function set(v){const G=goal(),o=rd(K)||{},pv=val();setTimeout(()=>{const nv=val();if(nv>pv&&window.fx)fx('water')},0);v=Math.max(0,Math.min(Math.max(G*2,cfg().cap*20),Math.round(v/50)*50));o[day()]=v;wr(K,o);draw();clearTimeout(window.__wfs);window.__wfs=setTimeout(()=>window.__bsDirty&&__bsDirty(),1500)}
 function draw(){const c=cfg(),G=goal(),v=val(),cap=c.cap,full=Math.floor(v/cap),cur=v-full*cap,done=v>=G,sf=done&&cur==0&&v>0,bp=sf?100:Math.round(cur/cap*100),bn=sf?full:full+1;
   $('wf').classList.toggle('done',done);$('wft').textContent=v>=1000?(v/1000).toFixed(1).replace(/\.0$/,''):fmt(v);$('wfu').textContent=(v>=1000?'L':'ml')+' / '+(G/1000).toFixed(1).replace(/\.0$/,'')+' L';
   $('wfmf').style.height=Math.min(100,Math.round(v/G*100))+'%';$('wfs').textContent=done?'Goal reached 🎉':fmt(G-v)+' ml to go';$('wfbs').textContent=fmt(cap)+' ml';
