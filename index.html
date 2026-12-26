@@ -2452,7 +2452,7 @@ const isPro=()=>(S.tier||'free')==='pro';
 window.__pushPro=()=>isPro();window.__pushPaywall=()=>{payOpen=true;render()};
 function bsShow(v){let f=document.getElementById('bsf');if(!v){if(f)f.style.display='none';document.body.classList.remove('bson');return}
   document.body.classList.add('bson');
-  if(!f){f=document.createElement('iframe');f.id='bsf';f.title=v==='eat'?'Food':'Body';f.src='body/index.html#'+v;f.dataset.v=v;document.body.appendChild(f);return}
+  if(!f){f=document.createElement('iframe');f.id='bsf';f.allow='camera';f.title=v==='eat'?'Food':'Body';f.src='body/index.html#'+v;f.dataset.v=v;document.body.appendChild(f);return}
   f.style.display='block';if(f.dataset.v!==v){f.dataset.v=v;try{f.contentWindow.postMessage({v},location.origin)}catch(e){f.src='body/index.html#'+v}}
   if(isPro())try{f.contentWindow.postMessage({pro:1},location.origin)}catch(e){}}
 const PB='<span class="probadge">PRO</span>';
@@ -3450,6 +3450,21 @@ img[src*="img/x2/"]:not([src*="-t.jpg"]){object-position:100% 50%}
 .hse{display:flex;flex-direction:column;padding:6px 0 6px 10px;border-left:2px solid rgba(232,50,43,.5);margin:0 0 6px}
 .hse b{font-size:13.5px}.hse span{font-size:12.5px;opacity:.75}
 .sgw{border:1.5px solid #f5c542;background:rgba(245,197,66,.08)}.sgw b{display:block;margin-bottom:4px}
+</style><style id="lt3">
+/* ===== light mode v3: soft grey page, white raised cards ===== */
+:root{--bg:light-dark(#eef1f7,#0c0f22);--card:light-dark(#fff,#161a35);--line:light-dark(#e2e6f0,#272c4c);--mut:light-dark(#586079,#9aa1c7);--ink:light-dark(#0e1226,#eef0ff);--g1:light-dark(#fff,rgba(22,26,51,.82));--g2:light-dark(#fff,rgba(30,35,68,.7));--gb:light-dark(#e2e6f0,rgba(255,255,255,.07));--shA:light-dark(rgba(17,24,56,.05),transparent);--shB:light-dark(rgba(17,24,56,.07),transparent)}
+body{background-image:radial-gradient(120% 50% at 0% 0%,light-dark(rgba(76,111,255,.06),rgba(76,111,255,.22)),transparent 60%),radial-gradient(90% 40% at 100% 100%,light-dark(rgba(255,59,71,.03),rgba(255,59,71,.14)),transparent 60%)}
+.card,.ih,.wstart,.addt,.v2c,.mst,.ghero,.sktile,.v2ic,.v2ses{box-shadow:0 1px 2px var(--shA),0 6px 18px var(--shB)}
+.card,.ih,.wstart,.addt,.v2c,.mst,.ghero,.v2ic{border-color:light-dark(#e6e9f2,#2a2f4a)!important}
+.v2c{box-shadow:0 1px 2px var(--shA),0 6px 18px var(--shB)!important}
+nav{background:light-dark(rgba(255,255,255,.96),rgba(20,24,48,.88));box-shadow:0 8px 28px light-dark(rgba(17,24,56,.14),rgba(0,0,0,.35))}
+nav button:not(.on){color:light-dark(#4b5270,inherit)}
+.card button:not(.pri):not(.on):not(.acc):not(.tick):not(.cb),.addt span,.tact button,.tbody .tick,.card .set .tick{background:light-dark(#f2f4fa,#232842);border-color:light-dark(#e1e5ef,#353b5c)}
+.tbody input,.tbody .row input,.card input,.card textarea,.card select{background:light-dark(#f7f8fc,#0e1020)!important;border-color:light-dark(#dfe3ee,#2f3454)!important}
+.sheet{background:light-dark(#f6f7fb,var(--bg))}
+.mut,small.mut{color:var(--mut)}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]) .v2wk>*{box-shadow:0 6px 16px rgba(17,24,56,.18)}}
+:root[data-theme=light] .v2wk>*{box-shadow:0 6px 16px rgba(17,24,56,.18)}
 </style>
 <script>
 (()=>{const $=i=>document.getElementById(i),K='bodyscan-water',KS='bodyscan-wset';
