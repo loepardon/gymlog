@@ -3059,6 +3059,30 @@ function render(){clearTimeout(window.__ca);window.__ca=setTimeout(()=>{try{coac
 /* ---------- old Gym Log import ---------- */
 function guessG(n){const e=libBy(n);if(e)return e[1];const s=n.toLowerCase();
   return /leg|calf|squat|lunge|thrust|step-up|glute|hamstring/.test(s)?'Legs':/curl/.test(s)?'Biceps':/push ?down|extension|skull|tricep/.test(s)&&!/leg/.test(s)?'Triceps':/press|fly|bench|dip|push-up/.test(s)&&!/leg|shoulder|overhead/.test(s)?'Chest':/row|pull|lat/.test(s)?'Back':/shoulder|lateral|face pull|shrug|delt/.test(s)?'Shoulders':/squat|leg|lunge|thrust|calf|deadlift|step/.test(s)?'Legs':/plank|bug|crunch|core|bird|raise/.test(s)?'Core':'Other'}
+const OLDGL={"0":{"t":"Rest day","b":0,"ex":[]},"1":{"t":"Chest + Triceps","b":0,"ex":[["Incline machine press",4,"8–10",120],["Flat barbell bench press",4,"6–8",150],["High-to-low cable fly",3,"12–15",60],["Pec-deck fly",3,"12–15",60],["Single-arm DB overhead extension (seated)",3,"10–12 each",75],["Rope pushdown",3,"12–15",60],["Reverse-grip pushdown",3,"12–15",60]]},"2":{"t":"Badminton","b":1,"ex":[]},"3":{"t":"Back + Biceps","b":0,"ex":[["Pull-ups / lat pulldown",4,"6–10",120],["Chest-supported T-bar row",4,"8–10",120],["Single-arm cable row",3,"10–12",75],["Straight-arm pulldown",3,"12–15",60],["Seated incline DB curl",3,"8–12",75],["Preacher curl (machine/EZ)",3,"10–12",60],["Seated hammer curl",3,"10–12",60]]},"4":{"t":"Badminton","b":1,"ex":[]},"5":{"t":"Legs + Athletic","b":0,"ex":[["Box jump (low box)",3,"5",90],["Leg press",4,"8–10",150],["Barbell / machine hip thrust",4,"8–10",120],["Bulgarian split squat (DB)",3,"8 each",90],["Seated leg curl",3,"10–12",75],["Seated calf raise",3,"12–15",60],["Farmer carry",3,"30 m",90]]},"6":{"t":"Shoulders + Core","b":0,"ex":[["Seated DB shoulder press",4,"8–10",120],["Lateral raise",4,"12–15",60],["Face pull",3,"15",60],["Dumbbell shrug",3,"12",60],["Dead bug",3,"10 each",45],["Side plank (sec)",3,"30 each",45],["Bird dog",3,"10 each",45]]}};
+function oldPlan(o){const P=JSON.parse(JSON.stringify(OLDGL));if(o&&o.custom)for(const d in o.custom)if(P[d]&&Array.isArray(o.custom[d]))P[d].ex=o.custom[d].map(e=>e.slice(0,4));
+  const week=Array(7).fill('rest'),workouts={};let sn='Badminton';for(let d=0;d<7;d++){const x=P[d];if(!x)continue;if(x.b){week[d]='sport';sn=x.t;continue}if(!x.ex.length)continue;const id='g'+d;
+    workouts[id]={name:x.t,ex:x.ex.map(e=>{const L=libBy(e[0]);return {n:e[0],g:guessG(e[0]),t:L?L[2]:/\(sec\)|plank|hold/i.test(e[0])?'t':'w',sets:+e[1]||3,reps:e[2]||'8–12',rest:+e[3]||90}})};week[d]=id}
+  return {week,workouts,sportName:sn}}
+/* merge an old Gym Log backup into this account without touching profile or plan */
+function mergeOld(o){const r={ses:0,w:0,food:0,sc:0};const rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+  (o.sessions||[]).forEach(x=>{if(!x.date||!(x.exercises&&x.exercises.length))return;const d=dayOf(x.date);if(d.ses&&d.ses.ex&&d.ses.ex.some(e=>e.sets.some(t=>t.done)))return;
+    d.ses={wid:null,name:x.title||'Workout',done:true,ex:x.exercises.map(e=>({n:e.n,g:guessG(e.n),t:(e.sets||[]).some(t=>t.kg)?'w':'r',rest:90,target:'',sets:(e.sets||[]).map(t=>({kg:t.kg||'',r:t.r||'',done:!!(t.kg||t.r)}))}))};
+    if(+x.bmin&&!d.sport)d.sport={name:'Sport',min:+x.bmin};touch(x.date);r.ses++});
+  let W=rd('bodyscan-weights')||[];(o.weights||[]).forEach(x=>{const kg=+x.kg;if(!x.date||!(kg>25))return;const d=dayOf(x.date);if(d.weight!==kg){d.weight=kg;touch(x.date)}
+    W=W.filter(y=>y.d!==x.date);W.push({d:x.date,w:kg,t:Date.now()});r.w++});W.sort((a,b)=>a.d<b.d?-1:1);
+  if(W.length){let g=rd('bodyscan-goal')||{};const gw=+o.goal||+g.w||0;if(gw){g={...g,w:gw,start:+W[0].w};try{localStorage.setItem('bodyscan-goal',JSON.stringify(g))}catch(e){}}
+    if(S.profile){if(+o.goal)S.profile.goal=+o.goal;if(+o.height)S.profile.height=+o.height;S.profile.weight=+W[W.length-1].w}}
+  const F=rd('bodyscan-food')||[];let id=Date.now();(o.food||[]).forEach(x=>{if(!x.date||!x.name)return;const k=Math.round(+x.kcal||0);
+    if(F.some(y=>y.d===x.date&&y.n===x.name&&+y.k===k))return;const n=v=>v==null||v===''?null:Math.round(+v*10)/10;
+    F.push({id:id++,d:x.date,m:x.meal||'Snack',c:'GL',n:x.name,a:x.qty||'',g:0,k,p:n(x.p)||0,cb:n(x.c)||0,f:n(x.f)||0,sf:n(x.sf),fs:n(x.as),fi:null,salt:null,tf:n(x.tf)});r.food++});
+  try{localStorage.setItem('bodyscan-weights',JSON.stringify(W));localStorage.setItem('bodyscan-food',JSON.stringify(F))}catch(e){}
+  S.scans=S.scans||[];(o.scans||[]).forEach(x=>{if(!S.scans.some(y=>y.id===x.id)){S.scans.push(Object.assign({},x));r.sc++}});if(r.sc)touch('sc');
+  S.reports=S.reports||[];(o.reports||[]).forEach(x=>{if(!S.reports.some(y=>y.date===x.date))S.reports.push(Object.assign({},x))});
+  if(o.exu)S.exu=Object.assign({},o.exu,S.exu||{});
+  if(o.sessions&&o.sessions.length){S.plan=oldPlan(o);r.plan=1}
+  touch('me');touch('bs');const f=document.getElementById('bsf');if(f){try{f.contentWindow.location.reload()}catch(e){}}
+  return r}
 function importOld(o){
   const out={v:2,profile:{name:'',sex:'m',age:o.age||28,height:o.height||170,weight:70,goal:o.goal||70},plan:null,tg:null,meU:Date.now(),days:{},recent:[]};
   (o.sessions||[]).forEach(s=>{const d=out.days[s.date]||(out.days[s.date]={food:[],water:0,updated:Date.now()});
@@ -3070,7 +3094,7 @@ function importOld(o){
   const byT={},sportT={};(o.sessions||[]).slice().sort((a,b)=>a.date<b.date?-1:1).forEach(s=>{const dw=s.dow!=null?+s.dow:parse(s.date).getDay();
     if(s.exercises&&s.exercises.length)byT[s.title||'Workout']={s,dw};else if(/badminton|sport|football|cricket|tennis|swim|run/i.test(s.title||''))sportT[dw]=s.title});
   const ts=Object.keys(byT);
-  if(ts.length){const week=Array(7).fill('rest'),workouts={};
+  if(ts.length){out.plan=oldPlan(o)}else if(ts.length){const week=Array(7).fill('rest'),workouts={};
     ts.forEach((ti,i)=>{const id='w'+i,s=byT[ti].s;workouts[id]={name:ti,ex:s.exercises.map(e=>{const L=libBy(e.n),hasKg=(e.sets||[]).some(x=>x.kg);
       return {n:e.n,g:guessG(e.n),t:hasKg?'w':L?L[2]:/sec|plank|hold/i.test(e.n)?'t':'r',sets:(e.sets||[]).length||3,reps:L?L[4]:'8–12',rest:L?L[5]:90}})};week[byT[ti].dw]=id});
     let sn='Sport';for(const d in sportT){week[d]='sport';sn=sportT[d]}
@@ -3287,7 +3311,7 @@ document.addEventListener('click',ev=>{
   if(a==='bkfile'){backupFile();return}
   if(a==='bkpick'){const i=$('#bkf');if(i)i.click();return}
   if(a==='copy'){const txt=JSON.stringify(S);(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Backup copied'),()=>{$('#imp').value=txt;$('#imp').select();toast('Select all and copy')});return}
-  if(a==='restore'){try{let o=JSON.parse($('#imp').value);if(o.v!==2)o=importOld(o);if(!o.days)throw 0;
+  if(a==='restore'){try{let o=JSON.parse($('#imp').value);if(o.v!==2&&S.profile&&(o.sessions||o.food||o.weights)){const r=mergeOld(o);render();toast('Gym Log added: '+r.ses+' workouts, '+r.food+' foods, '+r.w+' weights'+(r.plan?', your weekly plan':''));return}if(o.v!==2)o=importOld(o);if(!o.days)throw 0;
       S=Object.assign({v:2,profile:null,plan:null,tg:null,meU:0,days:{},recent:[]},o);
       if(!S.plan){ob={split:'bro',sport:[],sportName:'Badminton',name:S.profile?S.profile.name:'',age:S.profile&&S.profile.age,height:S.profile&&S.profile.height,weight:S.profile&&S.profile.weight,goal:S.profile&&S.profile.goal};S.profile=null}
       const now=Date.now();S.meU=now;for(const k in S.days){S.days[k].updated=now;dirty.add(k)}if(S.scans&&S.scans.length){S.scU=now;dirty.add('sc')}dirty.add('me');LSsave();flush();render();toast('Restored '+Object.keys(S.days).length+' days')}
