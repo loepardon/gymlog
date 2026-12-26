@@ -1300,7 +1300,7 @@ var doneSh=null;
 function prevVol(wid,d){if(!wid)return null;const ks=Object.keys(S.days).filter(k=>k<d).sort().reverse();
   for(const k of ks){const ss=S.days[k].ses;if(ss&&ss.wid===wid&&hasWork(ss)){const v=volOf(ss);if(v>0)return {v,k}}}return null}
 function vTgt(ses,d){const P=prevVol(ses.wid,d);if(!P)return null;const tg=Math.ceil(P.v*1.01),cur=volOf(ses);return {prev:P.v,k:P.k,tg,cur,pct:Math.min(100,cur/tg*100),hit:cur>=tg}}
-function vTgtHtml(ses,d){const cc=coachId(),CH=cc!=='rep'?'<div class="cohint"><img alt="" src="img/cs/'+cc+'.webp"><span><b>'+CO[cc].n+'</b> · '+CO[cc].reps+' reps · rest '+Math.floor(CO[cc].rest/60)+':'+pad(CO[cc].rest%60)+'</span></div>':'';return CH+vTgtHtml0(ses,d)}
+function vTgtHtml(ses,d){const cc=coachId(),CH=(!NOCO&&cc!=='rep')?'<div class="cohint"><img alt="" src="img/cs/'+cc+'.webp"><span><b>'+CO[cc].n+'</b> · '+CO[cc].reps+' reps · rest '+Math.floor(CO[cc].rest/60)+':'+pad(CO[cc].rest%60)+'</span></div>':'';return CH+vTgtHtml0(ses,d)}
 function vTgtHtml0(ses,d){const T=vTgt(ses,d);if(!T)return '<div class="vtg"><span>🎯 First time logging this workout · this sets your baseline</span></div>';
   const dt=parse(T.k).toLocaleDateString(undefined,{day:'numeric',month:'short'});
   return '<div class="vtg'+(T.hit?' hit':'')+'"><div class="vtr"><b>🎯 '+(T.hit?'Target beaten':'Volume target')+'</b><span><em>'+Math.round(T.cur).toLocaleString()+'</em> / '+T.tg.toLocaleString()+' kg</span></div><div class="v2bar"><i style="width:'+T.pct+'%"></i></div><small>+1% on last time ('+dt+': '+Math.round(T.prev).toLocaleString()+' kg)'+(T.hit?' · ✓ done':' · '+Math.max(0,T.tg-Math.round(T.cur)).toLocaleString()+' kg to go')+'</small></div>'}
@@ -2095,16 +2095,16 @@ async function runReport(){if(!smp){toast('Coming soon');return}repBusy=true;rep
     const v=await smp.json(pr,{modelTier:'default'});if(!v||!v.headline)throw new Error('bad');
     const A=(x,n)=>(Array.isArray(x)?x:[]).slice(0,n).map(s=>String(s).slice(0,300));
     S.reports=S.reports||[];S.reports.push({date:today(),from:addD(today(),-6),score:Math.max(1,Math.min(10,Math.round(num(v.score)||5))),headline:String(v.headline).slice(0,240),wins:A(v.wins,3),fix:A(v.fix,3),tips:A(v.tips,3),lift:String(v.lift||'').slice(0,240)});
-    touch('me');toast('Coach report ready')}
+    touch('me');toast('Weekly report ready')}
   catch(e){repErr=e&&e.code==='rate_limited'?'Too many requests right now. Try again in a few minutes.':e&&e.code==='not_granted'?'Claude access was not allowed for this page.':'Report failed. Try again.'}
   repBusy=false;render()}
-function vCoach(){if(!isPro())return '<h2>Weekly coach</h2>'+locked('coach');const R=(S.reports||[]).slice().sort((a,b)=>a.date<b.date?-1:1),L=R[R.length-1],due=!L||(parse(today())-parse(L.date))/864e5>=7;
-  let h='<h2>Weekly coach '+PB+'</h2><div class="card rep">';
+function vCoach(){if(!isPro())return '<h2>Weekly report</h2>'+locked('coach');const R=(S.reports||[]).slice().sort((a,b)=>a.date<b.date?-1:1),L=R[R.length-1],due=!L||(parse(today())-parse(L.date))/864e5>=7;
+  let h='<h2>Weekly report '+PB+'</h2><div class="card rep">';
   if(L){const li=a=>(a||[]).map(x=>'<li>'+esc(x)+'</li>').join('');
     h+='<div class="row"><div class="rscore" style="--s:'+(L.score*10)+'%"><span>'+L.score+'</span><small>/10</small></div><div><div class="mut">'+fmtD(L.from)+' – '+fmtD(L.date)+'</div><b>'+esc(L.headline)+'</b></div></div>'+
       (L.wins&&L.wins.length?'<div class="scs">✅ What went well</div><ul>'+li(L.wins)+'</ul>':'')+(L.fix&&L.fix.length?'<div class="scs">⚠️ Fix this</div><ul>'+li(L.fix)+'</ul>':'')+(L.tips&&L.tips.length?'<div class="scs">🎯 Next week</div><ol>'+li(L.tips)+'</ol>':'')+(L.lift?'<div class="scs">🏋️ Training</div><div class="mut">'+esc(L.lift)+'</div>':'')}
   else h+='<div class="mut">Every week Claude reads your food, workouts, weight and water and tells you what went well, what to fix and 3 things to do next week.</div>';
-  if(!smp)h+='<div class="scf">The AI weekly coach is coming soon.</div>';
+  if(!smp)h+='<div class="scf">The AI weekly report is coming soon.</div>';
   else h+='<button class="fin '+(due?'pri':'ghost')+'" data-act="repgo"'+(repBusy?' disabled':'')+'>'+(repBusy?'Reading your week…':L?(due?'✨ Get this week\'s report':'Refresh report'):'✨ Make my first report')+'</button>';
   if(repErr)h+='<div class="scf">'+esc(repErr)+'</div>';
   if(R.length>1)h+='<details class="f" style="margin-top:8px"><summary><b>Past reports ('+(R.length-1)+')</b></summary>'+R.slice(0,-1).reverse().map(r=>'<div class="it"><div><b>'+fmtD(r.date)+' · '+r.score+'/10</b><div class="mut">'+esc(r.headline)+'</div></div><span></span><span></span></div>').join('')+'</details>';
@@ -2188,7 +2188,7 @@ function vSettings(){
   const p=S.profile,T=targets();
   let h='<div class="sthd"><button class="rbk" data-act="setback" aria-label="Back">'+IC.back+'</button><h1 class="sth1">Settings</h1></div>'+vAcct()+mem+'<h2>Profile</h2>'+'<div class="card"><div class="grid2"><label class="fl">Name<input id="pn" value="'+esc(p.name||'')+'"></label><label class="fl">Sex<select id="ps"><option value="m"'+(p.sex!=='f'?' selected':'')+'>Male</option><option value="f"'+(p.sex==='f'?' selected':'')+'>Female</option></select></label>'+
    '<label class="fl">Age<input id="pa" type="number" inputmode="numeric" value="'+p.age+'"></label><label class="fl">Height, cm<input id="ph" type="number" inputmode="decimal" value="'+p.height+'"></label><label class="fl">Goal weight, kg<input id="pg" type="number" inputmode="decimal" value="'+p.goal+'"></label></div><button class="pri" style="margin-top:10px;width:100%" data-act="saveprof">Save profile</button></div>';
-  {const c=coachId(),pc=(S.profile&&S.profile.coach)||'rep',C=CO[c],t=coachTargets(c),locked=pc!=='rep'&&c==='rep';
+  if(!NOCO){const c=coachId(),pc=(S.profile&&S.profile.coach)||'rep',C=CO[c],t=coachTargets(c),locked=pc!=='rep'&&c==='rep';
    h+='<h2>Your coach</h2><div class="card cocard"><div class="row" style="align-items:center;gap:12px">'+(c==='rep'?'<img class="coav rep" alt="" src="img/coach/wave.webp">':'<img class="coav" alt="" src="img/cs/'+c+'.webp">')+'<div style="flex:1"><b>'+C.n+'</b> <span class="cotag">'+(c==='rep'?'FREE':'PRO')+'</span><div class="mut">'+C.g+(C.reps?' · '+C.reps+' reps · rest '+Math.floor(C.rest/60)+':'+pad(C.rest%60):'')+'</div></div><button class="pri nf" data-act="coopen">Change</button></div>'+
     (locked?'<div class="mut" style="margin-top:8px">'+CO[pc].n+' is a Pro coach. Turn on Pro to train with '+CO[pc].n+' again; Rep is coaching you for now.</div>':'')+
     '<div class="cot"><div><small>Calories</small><b>'+t.k.toLocaleString()+'</b></div><div><small>Protein</small><b>'+t.p+' g</b></div><div><small>Maintenance</small><b>'+t.maint.toLocaleString()+'</b></div></div><div class="mut" style="font-size:12.5px">Your coach sets these in Food, the rest timer and the rep range. Change them anytime in Food settings.</div></div>'+(coSh?vCoPick():'')}
@@ -2209,7 +2209,8 @@ function vSettings(){
   return h;
 }
 
-const OBS=['name','sex','age','body','goal','life','act','fit','coach','lvl','split','sport'];
+const NOCO=true;/* only Coach Rep for now: personal coaches hidden */
+const OBS=['name','sex','age','body','goal','life','act','fit','coach','lvl','split','sport'].filter(k=>!(NOCO&&k==='coach'));
 const COACHES=[['bucky','Bucky','bulk'],['kiara','Kiara','lean'],['sara','Sara','loss'],['kiki','Kiki','home'],['rocky','Rocky','str'],['neo','Neo','new'],['tia','Tia','new']];
 
 /* ---------- personal coaches: config, food targets, plan, voice ---------- */
@@ -2221,7 +2222,7 @@ const CO={rep:{n:'Rep',g:'App guide',split:null,rest:90,reps:'',adj:0,p:1.6},
  rocky:{n:'Rocky',g:'Strength',split:'ul',rest:210,reps:'3–5',adj:100,p:2.0},
  neo:{n:'Neo',g:'Beginner',split:'full',rest:90,reps:'10–12',adj:0,p:1.5},
  tia:{n:'Tia',g:'Beginner',split:'full',rest:90,reps:'10–12',adj:0,p:1.5}};
-const coachId=()=>{const c=S.profile&&S.profile.coach;return CO[c]&&c!=='rep'&&isPro()?c:'rep'};
+const coachId=()=>{const c=S.profile&&S.profile.coach;return !NOCO&&CO[c]&&c!=='rep'&&isPro()?c:'rep'};
 function coachTargets(c,P){P=P||S.profile||{};const w=+P.weight||70,h=+P.height||170,a=+P.age||25,f=P.sex==='f';
   const bmr=10*w+6.25*h-5*a+(f?-161:5),act={sit:1.3,mix:1.5,hard:1.7}[P.act]||1.4,C=CO[c]||CO.rep;
   let k=Math.round((bmr*act+(C.adj||0))/50)*50;k=Math.max(k,f?1200:1500,Math.round(bmr/50)*50);return {k,p:Math.round(C.p*w),bmr:Math.round(bmr),maint:Math.round(bmr*act/50)*50}}
@@ -2237,7 +2238,7 @@ const CLC={
  rocky:{first:['First set. Good.','Warm. Now load the bar.'],beat:['{kg} × {r}. Stronger than last time. That\u2019s the job.','New best. ...Respect. 💀','Heavier. Good.'],match:['Same weight. Next time, more.','Held it. Fine.'],below:['Weight doesn\u2019t care. Fix it next time.','Bad day. Rest. Come back.'],mid:['Rest {rest}s. Full rest.','{left} sets. Focus.','Brace. Breathe. Lift.'],last:['Done. Eat. Sleep. Repeat.','Session complete. Strong.']},
  neo:{first:['You did that! First set done 🥹','Great start, {n}! Take your time.'],beat:['{kg} × {r}, better than last time! Lowkey proud of you fr 🥹','Look at you improving already!','Stronger than last week 💙'],match:['Same as last time, and that\u2019s totally fine!','Matched it. Consistency is the win 💙'],below:['Totally okay! Learning is winning too.','Lighter is fine. Good form matters most.'],mid:['{left} more sets, you\u2019ve got this!','Rest {rest}s and breathe 💙','Nice and slow, perfect form.'],last:['Workout done! So proud of you 🎉','You finished! That\u2019s the hardest part 💙']},
  tia:{first:['Yay, first set done! 💖','Great start, {n}! You\u2019re doing amazing 🌸'],beat:['{kg} × {r}, better than last time! Proud of you 🥹💖','Look at you getting stronger ✨','New best! I knew you could 💖'],match:['Same as last time, that\u2019s still great! 🌸','Matched it! Consistency queen/king ✨'],below:['That\u2019s okay! Rest, water, try again 🌸','Lighter today is fine. You showed up 💖'],mid:['{left} sets left, you\u2019ve got this! 🌸','Rest {rest}s and sip water 💧','Slow and steady, perfect 💖'],last:['You did it! Workout complete 🎉💖','So proud of you! See you next time 🌸']}};
-function coachLine(cat,v){const c=coachId();if(c==='rep')return null;const P=CLC[c],m={exdone:'mid',heavy:'beat',morning:'first',night:'first',streak:'mid',long:'mid'};const L=P[cat]||P[m[cat]]||P.mid;
+function coachLine(cat,v){if(NOCO)return null;const c=coachId();if(c==='rep')return null;const P=CLC[c],m={exdone:'mid',heavy:'beat',morning:'first',night:'first',streak:'mid',long:'mid'};const L=P[cat]||P[m[cat]]||P.mid;
   const k='gl_cl_'+c;let rec=[];try{rec=JSON.parse(localStorage.getItem(k))||[]}catch(e){}let opts=L.filter(x=>!rec.includes(x));if(!opts.length)opts=L;const x=opts[Math.floor(Math.random()*opts.length)];
   rec.push(x);rec=rec.slice(-8);try{localStorage.setItem(k,JSON.stringify(rec))}catch(e){}return x.replace(/\{(\w+)\}/g,(_,q)=>v[q]!=null?v[q]:'')}
 let coSh=null;
@@ -2276,7 +2277,7 @@ function coDiff(from,to,P){const T=CO[to],tt=coachTargets(to,P),pl=x=>x&&SPLITS[
     return '<div class="cdr'+(ch?' ch':'')+'"><em>'+r[0]+'</em><span class="l">'+r[1]+'</span><span class="v">'+(ch?'<s>'+r[2]+'</s> ':'')+'<b>'+r[3]+'</b>'+ar+'</span></div>'}).join('')+
    (to==='rep'?'':'<div class="cdn">Plus '+T.n+'’s own talking style during workouts.'+(from&&!same&&T.split?' The workout plan only changes if you tick the box below.':'')+'</div>')+'</div>'}
 function coachFor(o){if(o.fit==='new')return o.sex==='f'?'tia':'neo';const c=COACHES.find(x=>x[2]===o.fit);return c?c[0]:'rep'}
-const OBQ={name:['WHAT SHOULD WE CALL YOU?','Your coach will use this name.'],sex:['YOU ARE…','Helps us set calories and muscle targets.'],age:['HOW OLD ARE YOU?','Recovery and targets change with age.'],body:['YOUR BODY NOW','Height and weight. Only you can see this.'],goal:['TARGET WEIGHT','Where do you want to be?'],life:['WHAT DO YOU DO?','We plan around your day.'],act:['HOW ACTIVE IS YOUR DAY?','Outside the gym. Sets your daily calories.'],fit:['WHAT\u2019S YOUR GOAL?','Pick the one that matters most right now.'],coach:['CHOOSE YOUR COACH','Pick who trains you. Switch anytime in Settings.'],lvl:['LEVEL & TIME','Your coach builds every workout around this.'],split:['PICK YOUR SPLIT','How your gym week is laid out.'],sport:['ANY SPORT DAYS?','Gym days move around them. Skip if none.']};
+const OBQ={name:['WHAT SHOULD WE CALL YOU?','We\u2019ll use this name in the app.'],sex:['YOU ARE…','Helps us set calories and muscle targets.'],age:['HOW OLD ARE YOU?','Recovery and targets change with age.'],body:['YOUR BODY NOW','Height and weight. Only you can see this.'],goal:['TARGET WEIGHT','Where do you want to be?'],life:['WHAT DO YOU DO?','We plan around your day.'],act:['HOW ACTIVE IS YOUR DAY?','Outside the gym. Sets your daily calories.'],fit:['WHAT\u2019S YOUR GOAL?','Pick the one that matters most right now.'],coach:['CHOOSE YOUR COACH','Pick who trains you. Switch anytime in Settings.'],lvl:['LEVEL & TIME','We build every workout around this.'],split:['PICK YOUR SPLIT','How your gym week is laid out.'],sport:['ANY SPORT DAYS?','Gym days move around them. Skip if none.']};
 function obCard(f,v,ic,t,sub){return '<button class="obc'+(ob[f]===v?' on':'')+'" data-act="obpick" data-f="'+f+'" data-v="'+v+'"><i>'+ic+'</i><b>'+t+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</button>'}
 function vOnboard(){
   if(ob.pw)return vPro();
@@ -2306,7 +2307,7 @@ function vOnboard(){
   '<div class="obfoot"><button class="obnx" data-act="'+(last?'obgo':'obnext')+'">'+(last?(ob.demo?'FINISH PREVIEW ✓':'BUILD MY PLAN 💪'):k==='coach'?'CONTINUE WITH '+((COACHES.find(c=>c[0]===ob.coach)||[0,'Rep'])[1]).toUpperCase()+' →':'NEXT →')+'</button>'+(k==='sport'||k==='name'?'<div class="obsk">'+(k==='name'?'You can change this later':'No sport? Just tap '+(last?'build':'next'))+'</div>':'')+'</div></div>';
 }
 function vPro(){const c=COACHES.find(x=>x[0]===ob.coach)||COACHES[0],pl=ob.plan||'y';
-  const ben=[['bodyscan','AI body scan','Body fat %, muscle and weak spots from 2 photos',1],['gym','7 personal coaches','Talk, motivate and adjust your plan'],['target','Plan for your goal','Bulk, lean, fat loss, home or strength'],['food','Calorie and protein targets','Built from your body and day'],['chart','Advanced stats','Muscle balance, PRs and trends'],['skills','All Skills unlocked','Every calisthenics ladder']];
+  const ben=[['bodyscan','AI body scan','Body fat %, muscle and weak spots from 2 photos',1],...(NOCO?[]:[['gym','7 personal coaches','Talk, motivate and adjust your plan']]),['target','Plan for your goal','Bulk, lean, fat loss, home or strength'],['food','Calorie and protein targets','Built from your body and day'],['chart','Advanced stats','Muscle balance, PRs and trends'],['skills','All Skills unlocked','Every calisthenics ladder']];
   return '<div class="ob2 pw"><div class="obtop"><button class="rbk obbk" data-act="pwclose" aria-label="Back">'+IC.back+'</button><img src="img/p-mark.webp" alt=""><div style="flex:1"></div><span class="pwcrown"><i class="ico" style="--i:var(--ic-crown);width:14px;height:14px"></i>PRO</span></div>'+
   '<div class="obbody"><div class="pwhero"><img src="img/cs/'+c[0]+'.webp" alt=""><div class="pwfade"></div><div class="pwht"><small>PUSH PRO</small><h1>TRAIN WITH <em>'+c[1].toUpperCase()+'</em></h1></div></div>'+
   '<div class="pwben">'+ben.map(b=>'<div class="pwb'+(b[3]?' hot':'')+'"><i class="ico" style="--i:var(--ic-'+b[0]+')"></i><div><b>'+b[1]+(b[3]?' <span>NEW</span>':'')+'</b><small>'+b[2]+'</small></div></div>').join('')+'</div>'+
@@ -2456,7 +2457,7 @@ function bsShow(v){let f=document.getElementById('bsf');if(!v){if(f)f.style.disp
   f.style.display='block';if(f.dataset.v!==v){f.dataset.v=v;try{f.contentWindow.postMessage({v},location.origin)}catch(e){f.src='body/index.html#'+v}}
   if(isPro())try{f.contentWindow.postMessage({pro:1},location.origin)}catch(e){}}
 const PB='<span class="probadge">PRO</span>';
-const LOCK={scan:['🔍','Food scan','Snap your plate or type it, get calories, protein, fat and sugar in seconds.'],body:['🧍','Body report','AI body fat range, fat areas and weak spots from your weekly photos.'],coach:['✨','Weekly coach','A score, what went well, what to fix and 3 tips for next week.'],
+const LOCK={scan:['🔍','Food scan','Snap your plate or type it, get calories, protein, fat and sugar in seconds.'],body:['🧍','Body report','AI body fat range, fat areas and weak spots from your weekly photos.'],coach:['✨','Weekly report','A score, what went well, what to fix and 3 tips for next week.'],
   fat:['🥑','Fat breakdown','Good vs saturated vs trans fat, with daily limits and tips.'],week:['📊','7-day nutrition','Calories, fat, saturated fat and sugar for every day of the week.'],prog:['📈','Muscle progress','Growth charts for every muscle and strength trend for every exercise.'],photos:['📸','Unlimited photos','Keep every week and slide through your whole transformation.']};
 function locked(k){const L=LOCK[k];return '<div class="card lockc"><div class="row"><span class="lki">'+L[0]+'</span><div><b>'+L[1]+' '+PB+'</b><div class="mut">'+L[2]+'</div></div></div><button class="fin pri" data-act="paywall">🔒 Unlock with Pro</button></div>'}
 function vPay(){if(!payOpen)return '';
@@ -3465,6 +3466,8 @@ nav button:not(.on){color:light-dark(#4b5270,inherit)}
 .mut,small.mut{color:var(--mut)}
 @media (prefers-color-scheme:light){:root:not([data-theme=dark]) .v2wk>*{box-shadow:0 6px 16px rgba(17,24,56,.18)}}
 :root[data-theme=light] .v2wk>*{box-shadow:0 6px 16px rgba(17,24,56,.18)}
+
+/* only Coach Rep: hide personal coaches */.cohint,.cocard{display:none!important}
 </style>
 <script>
 (()=>{const $=i=>document.getElementById(i),K='bodyscan-water',KS='bodyscan-wset';
