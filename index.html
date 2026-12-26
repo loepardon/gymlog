@@ -2310,8 +2310,8 @@ function vPro(){const c=COACHES.find(x=>x[0]===ob.coach)||COACHES[0],pl=ob.plan|
   return '<div class="ob2 pw"><div class="obtop"><button class="rbk obbk" data-act="pwclose" aria-label="Back">'+IC.back+'</button><img src="img/p-mark.webp" alt=""><div style="flex:1"></div><span class="pwcrown"><i class="ico" style="--i:var(--ic-crown);width:14px;height:14px"></i>PRO</span></div>'+
   '<div class="obbody"><div class="pwhero"><img src="img/cs/'+c[0]+'.webp" alt=""><div class="pwfade"></div><div class="pwht"><small>PUSH PRO</small><h1>TRAIN WITH <em>'+c[1].toUpperCase()+'</em></h1></div></div>'+
   '<div class="pwben">'+ben.map(b=>'<div class="pwb'+(b[3]?' hot':'')+'"><i class="ico" style="--i:var(--ic-'+b[0]+')"></i><div><b>'+b[1]+(b[3]?' <span>NEW</span>':'')+'</b><small>'+b[2]+'</small></div></div>').join('')+'</div>'+
-  '<div class="pwplans"><button class="pwp'+(pl==='y'?' on':'')+'" data-act="pwplan" data-p="y"><span class="pwsave">SAVE 40%</span><small>YEARLY</small><b>₹699</b><em>₹58 / month</em></button><button class="pwp'+(pl==='m'?' on':'')+'" data-act="pwplan" data-p="m"><small>MONTHLY</small><b>₹99</b><em>Cancel anytime</em></button></div></div>'+
-  '<div class="obfoot"><button class="obnx" data-act="pwtrial">START 7-DAY FREE TRIAL</button><div class="obsk">Then '+(pl==='y'?'₹699 / year':'₹99 / month')+'. Cancel anytime.</div><button class="pwfree" data-act="pwfree">Continue free with Rep</button></div></div>'}
+  '<div class="pwplans"><div class="pwp on" style="flex:1;cursor:default"><span class="pwsave">BETA</span><small>PUSH PRO</small><b>FREE</b><em>during beta</em></div></div></div>'+
+  '<div class="obfoot"><button class="obnx" data-act="pwtrial">UNLOCK PRO FREE (BETA)</button><div class="obsk">Pro is free while PUSH is in beta. No payment needed.</div><button class="pwfree" data-act="pwfree">Continue free with Rep</button></div></div>'}
 function obDeltaTxt(w,g){if(!w||!g)return '';const d=Math.round((g-w)*10)/10;return d<0?'🔥 Lose <b>'+(-d)+' kg</b>':d>0?'💪 Gain <b>'+d+' kg</b>':'⚖️ Stay at <b>'+w+' kg</b>'}
 function obDelta(){const e=$('#obd'),g=$('#og');if(e&&g)e.innerHTML=obDeltaTxt(num(ob.weight),num(g.value))}
 function readOb(){const m={on:'name',oa:'age',oh:'height',ow:'weight',og:'goal',osn:'sportName'};for(const id in m){const e=$('#'+id);if(e)ob[m[id]]=e.value}}
@@ -2460,15 +2460,12 @@ const LOCK={scan:['🔍','Food scan','Snap your plate or type it, get calories, 
   fat:['🥑','Fat breakdown','Good vs saturated vs trans fat, with daily limits and tips.'],week:['📊','7-day nutrition','Calories, fat, saturated fat and sugar for every day of the week.'],prog:['📈','Muscle progress','Growth charts for every muscle and strength trend for every exercise.'],photos:['📸','Unlimited photos','Keep every week and slide through your whole transformation.']};
 function locked(k){const L=LOCK[k];return '<div class="card lockc"><div class="row"><span class="lki">'+L[0]+'</span><div><b>'+L[1]+' '+PB+'</b><div class="mut">'+L[2]+'</div></div></div><button class="fin pri" data-act="paywall">🔒 Unlock with Pro</button></div>'}
 function vPay(){if(!payOpen)return '';
-  const P=[['month','Monthly','₹99','per month',''],['year','Yearly','₹699','₹58 a month','Best value · save 41%'],['life','Lifetime','₹1,499','one payment','Early-user price']];
-  return '<div class="shbg" data-act="payclose"></div><div class="sheet pay" role="dialog" aria-label="PUSH Pro"><div class="grab"></div><div class="hd"><h2>PUSH <span class="probadge big">PRO</span></h2><button class="ghost nf" data-act="payclose" aria-label="Close">✕</button></div>'+
+    return '<div class="shbg" data-act="payclose"></div><div class="sheet pay" role="dialog" aria-label="PUSH Pro"><div class="grab"></div><div class="hd"><h2>PUSH <span class="probadge big">PRO</span></h2><button class="ghost nf" data-act="payclose" aria-label="Close">✕</button></div>'+
    '<div class="payh"><img alt="" src="img/w/push.jpg"><div><b>Train smarter. Eat smarter.</b><div class="mut">AI that reads your plate, your body and your week.</div></div></div>'+
    '<div class="payf">'+Object.values(LOCK).map(L=>'<div><span>'+L[0]+'</span><div><b>'+L[1]+'</b><div class="mut">'+L[2]+'</div></div></div>').join('')+'<div><span>🚫</span><div><b>No ads</b><div class="mut">Nothing between you and your sets.</div></div></div></div>'+
-   '<div class="payp">'+P.map(([k,n,pr,sub,tag])=>'<button class="pp'+(payPick===k?' on':'')+'" data-act="paypick" data-k="'+k+'">'+(tag?'<span class="ppt">'+tag+'</span>':'')+'<b>'+n+'</b><span class="ppr">'+pr+'</span><small>'+sub+'</small></button>').join('')+'</div>'+
-   '<button class="fin pri" data-act="paybuy">'+(payPick==='life'?'Buy lifetime':'Start 7-day free trial')+'</button>'+
-   '<div class="mut" style="text-align:center;font-size:12px;margin-top:6px">'+(payPick==='life'?'One-time payment.':'Free for 7 days, then '+(payPick==='year'?'₹699 a year':'₹99 a month')+'. Cancel anytime.')+'</div>'+
-   '<div class="row" style="justify-content:center;margin-top:8px"><button class="ghost nf" style="font-size:13px" data-act="payrestore">Restore purchase</button></div>'+
-   '<div class="mut" style="font-size:12px;margin-top:4px;text-align:center">Beta: paid plans are not open yet. Turn on the free Pro preview in Me.</div></div>'}
+   '<div class="pwplans"><div class="pwp on" style="flex:1"><span class="pwsave">BETA</span><small>PUSH PRO</small><b>FREE</b><em>during beta</em></div></div>'+
+   '<button class="fin pri" data-act="tier" data-t="pro">Turn on Pro (free beta)</button>'+
+   '<div class="mut" style="text-align:center;font-size:12px;margin-top:6px">Pro is free while PUSH is in beta. No payment needed.</div></div>'}
 
 /* ---------- exercise guide: how-to sheet with animation ---------- */
 const XS={h:[100,38],n:[100,56],p:[100,104],k:[100,142],a:[100,180]};
@@ -3322,7 +3319,7 @@ document.addEventListener('click',ev=>{
   if(a==='obback'){readOb();if(ob.demo&&!(ob.step||0)){ob.stage='login';render();return}ob.step=Math.max(0,(ob.step||0)-1);ob.dir=-1;render();return}
   if(a==='obpick'){readOb();ob[b.dataset.f]=b.dataset.v;render();clearTimeout(window.__obt);window.__obt=setTimeout(()=>{if(document.querySelector('.ob2')&&ob.step<OBS.length-1){ob.step++;ob.dir=1;render()}},280);return}
   if(a==='pwplan'){ob.plan=b.dataset.p;render();return}
-  if(a==='pwtrial'){ob.trial=1;ob.pw=0;ob.step++;render();scrollTo(0,0);toast('7-day free trial started (preview)');return}
+  if(a==='pwtrial'){ob.trial=1;ob.pw=0;ob.step++;render();scrollTo(0,0);toast('Pro beta unlocked 🎉');return}
   if(a==='pwfree'){ob.coach='rep';ob.pw=0;ob.step++;render();scrollTo(0,0);return}
   if(a==='pwclose'){ob.pw=0;render();return}
   if(a==='olvl'){ob[b.dataset.k]=b.dataset.k==='time'?+b.dataset.v:b.dataset.v;render();return}
