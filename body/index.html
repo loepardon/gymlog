@@ -83,7 +83,7 @@ label{font-weight:500;font-size:14px;display:block;color:var(--mut)}input,select
 #now{margin-top:14px}#now h3{margin:0;font:800 24px/1.1 var(--bc);text-transform:uppercase}#now .nh{display:flex;gap:12px;align-items:center}#now .nh svg{width:44px;height:44px;flex:none;color:var(--au)}#now p{margin:4px 0 0;color:var(--mut)}
 .ta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}.ta h4{margin:0 0 6px;font:800 19px var(--bc);text-transform:uppercase}.ta .ok{color:#3ecf8e}.ta .no{color:#ff6b72}.ta li{list-style:none;margin:0 0 6px;padding:8px 10px;border-radius:12px;border:1px solid var(--gb);background:rgba(30,35,68,.55);font-size:14.5px;line-height:1.3}.ta ul{margin:0;padding:0}
 </style>
-<div class="fbt" id="fadds"><button class="go" id="fadd">Add food</button><button id="fph" hidden><i class="ico i" style="--i:var(--ic-camera)" aria-hidden="true"></i>Photo scan</button><button id="fbc" hidden><i class="ico i" style="--i:var(--ic-barcode)" aria-hidden="true"></i>Scan barcode</button></div>
+<div class="fbt" id="fadds"><button class="go" id="fadd">Add food</button><button id="fph" hidden><i class="ico i" style="--i:var(--ic-camera)" aria-hidden="true"></i>Photo scan</button><button id="fbc" hidden><i class="ico i" style="--i:var(--ic-barcode)" aria-hidden="true"></i>Scan barcode</button></div><div id="phpick" class="c" hidden style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:-4px 0 12px;padding:10px"><button class="go" id="phcam"><i class="ico i" style="--i:var(--ic-camera)" aria-hidden="true"></i> Camera</button><button id="phgal">Gallery</button></div><style>#phpick[hidden]{display:none!important}#phpick .ico{width:20px;height:20px;vertical-align:-4px}</style>
 <div class="c" id="hero"><input type="date" id="fdate" aria-label="Food date"><div class="hl" id="fh">Calories left today</div><div class="hn" id="fkv">0</div><div class="hb" id="fbar"><i style="width:0"></i></div><p class="hs" id="fks"></p><div class="hg" id="mac"></div><small id="hgn" style="display:block;margin-top:12px;color:#c7d0ff"></small></div>
 <div class="c" id="water"><div class="wt"><div class="hd"><i class="ico i wdi" style="--i:var(--ic-drop)" aria-hidden="true"></i><h2>Water</h2><button id="wgear" aria-label="Water settings" class="wg"><i class="ico i" style="--i:var(--ic-settings)" aria-hidden="true"></i></button></div>
 <div class="wnum"><b id="wml">0</b><span> / <span id="wgoal">3000</span> ml</span></div><small id="wtip" class="mut">Drag the bottle or tap a glass</small><div id="wdots" aria-hidden="true"></div>
@@ -142,7 +142,7 @@ label{font-weight:500;font-size:14px;display:block;color:var(--mut)}input,select
 <input id="fq" type="search" placeholder="Search: dosa, chapati, rice, egg…" aria-label="Search foods" autocomplete="off">
 <div id="bcbox" hidden><div id="scanbox"><video id="bvid" playsinline muted></video><i></i></div><div class="f2"><input id="bcode" inputmode="numeric" placeholder="Or type the barcode number" aria-label="Barcode number"><button id="bgo">Look up</button></div><p id="bmsg" class="mut" role="status"></p></div>
 <div id="phbox" hidden><img id="phimg" alt="Your meal photo"><p id="phmsg" role="status"></p><div id="phlist"></div><label id="phml" hidden>Meal<select id="phmeal"><option value="b">Breakfast</option><option value="l">Lunch</option><option value="s">Snack</option><option value="d">Dinner</option></select></label></div>
-<input type="file" id="phf" accept="image/*" hidden>
+<input type="file" id="phf" accept="image/*" hidden><input type="file" id="phc" accept="image/*" capture="environment" hidden>
 <div id="fres" role="list"></div>
 <div id="fed" class="c" hidden><h3 id="fen"></h3><small id="fesrc"></small><p class="warn" id="few" hidden>This dish's values look too high in the source table (fat may include frying oil). Check the number, or pick a similar dish.</p>
 <div class="qty"><button id="fqm" aria-label="Less">−</button><input id="fqn" type="number" inputmode="decimal" step="0.5" min="0" aria-label="Amount"><button id="fqp" aria-label="More">+</button></div>
@@ -345,7 +345,7 @@ async function start(){C.stream?.getTracks().forEach(t=>t.stop());const id=++C.i
   try{C.lock=await navigator.wakeLock?.request('screen')}catch{}
   setStep(C.step);if(!pose)$('hint').textContent='Stand the phone up at waist height and step back about 3 metres. Loading the body model…';watch(id)}
 function closeCam(){C.on=false;C.id++;C.cd=0;C.stream?.getTracks().forEach(t=>t.stop());C.stream=null;$('vid').srcObject=null;C.lock?.release?.().catch(()=>{});C.lock=null;$('cam').hidden=true;document.body.style.overflow='';$('opencam').focus()}
-if(window.top===window.self&&navigator.mediaDevices?.getUserMedia){$('opencam').hidden=false;$('start').classList.remove('go');$('start').textContent='Choose 2 photos'}
+if(navigator.mediaDevices?.getUserMedia){$('opencam').hidden=false;$('start').classList.remove('go');$('start').textContent='Choose 2 photos'}
 $('opencam').onclick=()=>{if(busy)return;C.on=true;C.step='front';C.shots={};$('cam').hidden=false;document.body.style.overflow='hidden';$('shut').focus();start()};
 $('flip').onclick=()=>{C.face=C.face=='user'?'environment':'user';start()};
 $('voice').onclick=()=>{C.voice=!C.voice;$('voice').textContent=C.voice?'Voice on':'Voice off';$('voice').setAttribute('aria-pressed',C.voice);if(!C.voice)window.speechSynthesis?.cancel()};
@@ -493,8 +493,8 @@ async function addPhoto(){const A=PH.items.filter(i=>i.on&&i.grams>0);if(!A.leng
   fmeal=m;const O=A.map((it,i)=>{const v=phVal(it),o=it.opts[it.pick];return{id:t0+i,d:fday(),m,c:o?.c||'AI',n:o?o.n:it.name+' (estimate)',a:`${Math.round(it.grams)} g`,g:Math.round(it.grams),k:Math.round(v.k),p:r(v.p),cb:r(v.cb),f:r(v.f),sf:v.sf==null?null:r(v.sf),tf:v.tf==null?null:r(v.tf),fs:v.fs==null?null:r(v.fs),fi:v.fi==null?null:r(v.fi),ai:1}});
   FE.push(...O);try{for(const o of O)await putF(o)}catch{FE=FE.filter(x=>!O.includes(x));$('submit').disabled=false;return ask('Could not save. Check your connection and try again.')}
   $('submit').disabled=false;PH=null;goto('eat')}
-$('phf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)photo(f)};
-$('fph').onclick=()=>{if(proOk())$('phf').click()};if(top)$('fph').hidden=false;
+$('phf').onchange=$('phc').onchange=e=>{const f=e.target.files[0];e.target.value='';$('phpick').hidden=true;if(f)photo(f)};
+$('fph').onclick=()=>{if(proOk())$('phpick').hidden=!$('phpick').hidden};$('phcam').onclick=()=>$('phc').click();$('phgal').onclick=()=>$('phf').click();if(top)$('fph').hidden=false;
 else(async()=>{try{const S=await window.claude?.use?.('sample');if(S&&(await S.limits()).images){SAMPLE=S;$('fph').hidden=false}}catch(e){console.warn(e)}})();
 
 /* barcode: web version only (Claude blocks the camera and outside lookups) */
@@ -736,9 +736,9 @@ draw()}
 .fhm button{display:inline-flex;align-items:center;gap:6px}.fhm .ico{width:20px;height:20px}
 .wbi{width:20px;height:20px;margin-bottom:1px}.lki{width:11px;height:11px;margin-right:3px;vertical-align:-1px;color:#2a1d00}
 </style><style>
-html.lt{color-scheme:light;--bg:#f4f6fc;--ink:#10142b;--mut:#5b6188;--line:#e1e5f5;--gb:#dde2f2;--g1:#ffffff;--in:#f1f3fb}
-html.lt body{background-image:radial-gradient(120% 60% at 0 0,rgba(76,111,255,.12),transparent 60%),radial-gradient(90% 50% at 100% 100%,rgba(255,59,71,.08),transparent 60%)}
-html.lt .c{box-shadow:0 1px 2px rgba(20,25,70,.06),0 8px 24px rgba(20,25,70,.06)}
+html.lt{color-scheme:light;--bg:#eef1f7;--ink:#10142b;--mut:#5b6188;--line:#e1e5f5;--gb:#dde2f2;--g1:#ffffff;--in:#f1f3fb}
+html.lt body{background-image:radial-gradient(120% 50% at 0 0,rgba(76,111,255,.06),transparent 60%),radial-gradient(90% 40% at 100% 100%,rgba(255,59,71,.03),transparent 60%)}
+html.lt .c{box-shadow:0 1px 2px rgba(17,24,56,.05),0 6px 18px rgba(17,24,56,.07);border-color:#e6e9f2}
 html.lt button:not(.go){background:#eef1fb;color:var(--ink);border-color:var(--gb)}
 html.lt .wg,html.lt .fhr,html.lt .fhs div,html.lt .wchips button,html.lt .wseg button{background:#eef1fb}
 html.lt .fhr [aria-pressed=true],html.lt .fhm [aria-pressed=true],html.lt .wchips [aria-pressed=true],html.lt .wseg [aria-pressed=true]{background:#4365f5;color:#fff}
@@ -752,7 +752,7 @@ html.lt #wdots i{border-color:rgba(47,125,255,.6)}
 html.lt .ta li{background:#f1f3fb;color:var(--ink)}html.lt #tiles small{color:var(--mut)}html.lt #tiles [aria-pressed=true]{background:rgba(76,111,255,.12);box-shadow:0 0 14px rgba(76,111,255,.25)}html.lt #tiles button{background:#fff}
 </style>
 <script>
-(()=>{const R=document.documentElement;function ap(){let lt=false;try{const t=parent!==window&&parent.document.documentElement.getAttribute('data-theme');lt=t?t==='light':matchMedia('(prefers-color-scheme: light)').matches}catch(e){lt=matchMedia('(prefers-color-scheme: light)').matches}R.classList.toggle('lt',lt);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=lt?'#f4f6fc':'#0c0f22'}
+(()=>{const R=document.documentElement;function ap(){let lt=false;try{const t=parent!==window&&parent.document.documentElement.getAttribute('data-theme');lt=t?t==='light':matchMedia('(prefers-color-scheme: light)').matches}catch(e){lt=matchMedia('(prefers-color-scheme: light)').matches}R.classList.toggle('lt',lt);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=lt?'#eef1f7':'#0c0f22'}
 ap();try{if(parent!==window)new MutationObserver(ap).observe(parent.document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}matchMedia('(prefers-color-scheme: light)').addEventListener('change',ap)})();
 </script><script>document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,a,[role=button],label');try{if(b&&window.parent!==window&&parent.fx)parent.fx('tap')}catch(x){}},true)</script>
 </body></html>
