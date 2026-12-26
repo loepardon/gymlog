@@ -83,7 +83,7 @@ label{font-weight:500;font-size:14px;display:block;color:var(--mut)}input,select
 #now{margin-top:14px}#now h3{margin:0;font:800 24px/1.1 var(--bc);text-transform:uppercase}#now .nh{display:flex;gap:12px;align-items:center}#now .nh svg{width:44px;height:44px;flex:none;color:var(--au)}#now p{margin:4px 0 0;color:var(--mut)}
 .ta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}.ta h4{margin:0 0 6px;font:800 19px var(--bc);text-transform:uppercase}.ta .ok{color:#3ecf8e}.ta .no{color:#ff6b72}.ta li{list-style:none;margin:0 0 6px;padding:8px 10px;border-radius:12px;border:1px solid var(--gb);background:rgba(30,35,68,.55);font-size:14.5px;line-height:1.3}.ta ul{margin:0;padding:0}
 </style>
-<div class="fbt" id="fadds"><button class="go" id="fadd">Add food</button><button id="fph" hidden><i class="ico i" style="--i:var(--ic-camera)" aria-hidden="true"></i>Photo scan</button><button id="fbc" hidden><i class="ico i" style="--i:var(--ic-barcode)" aria-hidden="true"></i>Scan barcode</button></div><div id="phpick" class="c" hidden style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:-4px 0 12px;padding:10px"><button class="go" id="phcam"><i class="ico i" style="--i:var(--ic-camera)" aria-hidden="true"></i> Camera</button><button id="phgal">Gallery</button></div><style>#phpick[hidden]{display:none!important}#phpick .ico{width:20px;height:20px;vertical-align:-4px}</style>
+<div class="fbt" id="fadds"><button class="go" id="fadd">Add food</button><button id="fph" hidden><i class="ico i" style="--i:var(--ic-camera)" aria-hidden="true"></i>Photo scan</button><button id="fbc" hidden><i class="ico i" style="--i:var(--ic-barcode)" aria-hidden="true"></i>Scan barcode</button></div>
 <div class="c" id="hero"><input type="date" id="fdate" aria-label="Food date"><div class="hl" id="fh">Calories left today</div><div class="hn" id="fkv">0</div><div class="hb" id="fbar"><i style="width:0"></i></div><p class="hs" id="fks"></p><div class="hg" id="mac"></div><small id="hgn" style="display:block;margin-top:12px;color:#c7d0ff"></small></div>
 <div class="c" id="water"><div class="wt"><div class="hd"><i class="ico i wdi" style="--i:var(--ic-drop)" aria-hidden="true"></i><h2>Water</h2><button id="wgear" aria-label="Water settings" class="wg"><i class="ico i" style="--i:var(--ic-settings)" aria-hidden="true"></i></button></div>
 <div class="wnum"><b id="wml">0</b><span> / <span id="wgoal">3000</span> ml</span></div><small id="wtip" class="mut">Drag the bottle or tap a glass</small><div id="wdots" aria-hidden="true"></div>
@@ -162,10 +162,10 @@ label{font-weight:500;font-size:14px;display:block;color:var(--mut)}input,select
 <section id="v-result" hidden><p class="mut" id="rn"></p>
 <div id="out"><div class="c ring"><div id="dial"></div><div><strong id="rg"></strong><p>About 2 in 3 people should land in this range. 1 in 3 will be further off.</p></div></div>
 <div class="nums" id="nums"></div><h2 class="sec">What you are made of</h2><div class="c"><div class="stack3" id="bar"></div><div class="key" id="key"></div></div>
-<h2 class="sec">Second opinions</h2><div class="c cmp" id="cmp"></div></div>
+<h2 class="sec">How the average is made</h2><div class="c cmp" id="cmp"></div></div>
 <h2 class="sec">How far to trust it</h2>
 <div class="c"><p>A photo cannot see inside the body, and loose clothes make it worse. Muscle is worked out from lean mass, not seen directly. For an exact figure, get a DXA scan.</p>
-<details><summary>Formulas used</summary><ul><li>Body fat: US Navy tape equation (neck, waist, height; plus hip for women).</li><li>Second opinions: relative fat mass (height and waist) and the Deurenberg BMI equation.</li><li>Muscle: 54% of lean mass for men, 50% for women. This is a rule of thumb, not a measurement.</li><li>Muscle check: Lee et al. 2000, from weight, height, age and sex. Built on adults with BMI under 30.</li><li>Photos: each girth is an ellipse made from the front width and side depth, scaled by your height.</li></ul></details>
+<details><summary>Formulas used</summary><ul><li>Body fat: the average of 3 formulas: the US Navy tape equation (neck, waist, height; plus hip for women), relative fat mass (height and waist) and the Deurenberg BMI equation.</li><li>Muscle: 54% of lean mass for men, 50% for women. This is a rule of thumb, not a measurement.</li><li>Muscle check: Lee et al. 2000, from weight, height, age and sex. Built on adults with BMI under 30.</li><li>Photos: each girth is an ellipse made from the front width and side depth, scaled by your height.</li></ul></details>
 <p class="mut">For adults. Not valid in pregnancy and not a medical diagnosis.</p></div>
 </section>
 </main>
@@ -359,19 +359,20 @@ function calc(){const m=$('sex').value=='m',a=num('age'),h=num('ht'),w=num('wt')
   const name={ex:'',photo:'From photos',tape:'Typed'};for(const k of K)$('s-'+k).textContent=name[src[k]];
   ls.set('bodyscan-form',{f:Object.fromEntries(F.map(i=>[i,$(i).value])),src});
   let err='';if(!(a>=18&&a<=90))err='Enter an age from 18 to 90. This tool is for adults.';else if(!(h>=130&&h<=220))err='Enter your height in cm, from 130 to 220.';else if(!(w>=35&&w<=220))err='Enter your weight in kg, from 35 to 220.';else if(!(nk>20&&ws>nk+5&&(m||hp>50)))err='Check the measurements: the waist should be clearly bigger than the neck.';
-  const bf=err?0:bodyFat(m,h,w,nk,ws,hp);if(!err&&!(bf>=3&&bf<=60))err='These measurements give an impossible result. Check the yellow lines or type tape numbers.';
+  const bfN=err?0:bodyFat(m,h,w,nk,ws,hp);if(!err&&!(bfN>=3&&bfN<=60))err='These measurements give an impossible result. Check the yellow lines or type tape numbers.';
   const ex=K.some(k=>(m?k!='hip':1)&&src[k]=='ex');$('out').hidden=!!err||ex;
   if(err||ex){R=null;$('rn').textContent=err;return}
+  const bmi0=w/(h/100)**2,bfR=(m?64:76)-20*h/ws,bfD=1.2*bmi0+.23*a-(m?10.8:0)-5.4,bf=Math.min(60,Math.max(3,(bfN+bfR+bfD)/3));
   const photo=K.some(k=>(m||1)&&src[k]=='photo'&&(k!='hip'||!m)),e=photo?(V.front&&V.side?5:6):4,fat=w*bf/100,lean=w-fat,mus=lean*(m?.54:.5),lee=.244*w+7.8*h/100+(m?6.6:0)-.098*a+parseFloat($('anc').value)-3.3,bmi=w/(h/100)**2;
   R={bf,fat,lean,mus,wt:w,waist:ws,how:photo?'photo':'tape'};
   $('rn').textContent=ex?'Add photos or type your measurements to get your own.':photo?(V.front&&V.side||!V.front&&!V.side?'Estimated from your photos.':'Estimated from one photo. Add the other for a better number.'):'Estimated from your tape measurements.';
-  if(photo&&!ex&&(nk>50||Math.max(...[bf,(m?64:76)-20*h/ws].map(q=>Math.abs(q-(1.2*bmi+.23*a-(m?10.8:0)-5.4))))>9))$('rn').textContent+=' This is far from what your height and weight suggest, so a line is probably off or your clothes are loose. Check the yellow lines, or use a tape.';
+  if(photo&&!ex&&(nk>50||Math.max(...[bfN,bfR].map(q=>Math.abs(q-(1.2*bmi+.23*a-(m?10.8:0)-5.4))))>9))$('rn').textContent+=' This is far from what your height and weight suggest, so a line is probably off or your clothes are loose. Check the yellow lines, or use a tape.';
   const f=x=>x.toFixed(1);
-  $('dial').style.setProperty('--p',bf);$('dial').innerHTML=`<b>${f(bf)}%</b><small>body fat</small>`;$('rg').textContent=`Likely ${Math.max(3,bf-e).toFixed(0)} to ${(bf+e).toFixed(0)}%`;
+  $('dial').style.setProperty('--p',bf);$('dial').innerHTML=`<b>${f(bf)}%</b><small>avg body fat</small>`;$('rg').textContent=`Likely ${Math.max(3,bf-e).toFixed(0)} to ${(bf+e).toFixed(0)}%`;
   $('nums').innerHTML=[['Muscle',mus,`${f(mus/w*100)}% of weight`],['Fat',fat,`of ${f(w)} kg`],['Lean',lean,'all but fat']].map(r=>`<div class="c"><span>${r[0]}</span><b>${f(r[1])} <i>kg</i></b><small>${r[2]}</small></div>`).join('');
   const P=[['Fat',fat,'#ffb020'],['Muscle',mus,'#ff3b47'],['Bone, organs, water',lean-mus,'#4c6fff']];
   $('bar').innerHTML=P.map(r=>`<div style="flex:${r[1]} 0 0;background:${r[2]}"></div>`).join('');$('key').innerHTML=P.map(r=>`<span><i style="background:${r[2]}"></i>${r[0]} ${f(r[1]/w*100)}%</span>`).join('');
-  const C=[['Body fat, main formula',bf,'%',50],['Body fat, height and waist',(m?64:76)-20*h/ws,'%',50],['Body fat, BMI and age',1.2*bmi+.23*a-(m?10.8:0)-5.4,'%',50],['Muscle, from lean mass',mus,' kg',60],['Muscle, Lee equation',lee,' kg',60]];
+  const C=[['Body fat, tape formula (US Navy)',bfN,'%',50],['Body fat, height and waist',bfR,'%',50],['Body fat, BMI and age',bfD,'%',50],['Body fat, average of 3',bf,'%',50],['Muscle, from lean mass',mus,' kg',60],['Muscle, Lee equation',lee,' kg',60]];
   $('cmp').innerHTML=C.map(r=>`<div class="${r[2]=='%'?'':'m'}"><span>${r[0]}</span><b>${f(r[1])}${r[2]}</b><u><i style="width:${Math.max(0,Math.min(100,r[1]/r[3]*100))}%"></i></u></div>`).join('')}
 
 for(const i of F)$(i).addEventListener('input',()=>{$('need').hidden=true;if(K.includes(i))src[i]='tape';if(i=='sex'&&V.front){lines('front');if(V.side)lines('side');draw('front');draw('side')}if(!K.includes(i)&&i!='wt'&&i!='age'&&i!='anc'&&num('ht')>=130)fill();else calc()});
@@ -493,8 +494,8 @@ async function addPhoto(){const A=PH.items.filter(i=>i.on&&i.grams>0);if(!A.leng
   fmeal=m;const O=A.map((it,i)=>{const v=phVal(it),o=it.opts[it.pick];return{id:t0+i,d:fday(),m,c:o?.c||'AI',n:o?o.n:it.name+' (estimate)',a:`${Math.round(it.grams)} g`,g:Math.round(it.grams),k:Math.round(v.k),p:r(v.p),cb:r(v.cb),f:r(v.f),sf:v.sf==null?null:r(v.sf),tf:v.tf==null?null:r(v.tf),fs:v.fs==null?null:r(v.fs),fi:v.fi==null?null:r(v.fi),ai:1}});
   FE.push(...O);try{for(const o of O)await putF(o)}catch{FE=FE.filter(x=>!O.includes(x));$('submit').disabled=false;return ask('Could not save. Check your connection and try again.')}
   $('submit').disabled=false;PH=null;goto('eat')}
-$('phf').onchange=$('phc').onchange=e=>{const f=e.target.files[0];e.target.value='';$('phpick').hidden=true;if(f)photo(f)};
-$('fph').onclick=()=>{if(proOk())$('phpick').hidden=!$('phpick').hidden};$('phcam').onclick=()=>$('phc').click();$('phgal').onclick=()=>$('phf').click();if(top)$('fph').hidden=false;
+$('phf').onchange=$('phc').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)photo(f)};
+$('fph').onclick=()=>{if(proOk())$('phc').click()};if(top)$('fph').hidden=false;
 else(async()=>{try{const S=await window.claude?.use?.('sample');if(S&&(await S.limits()).images){SAMPLE=S;$('fph').hidden=false}}catch(e){console.warn(e)}})();
 
 /* barcode: web version only (Claude blocks the camera and outside lookups) */
@@ -588,6 +589,7 @@ async function submit(){if(busy)return;ask('');if(cur=='settings'){saveFG();retu
   if(need.length){ask('Add '+need.map(q=>q[1]).join(', ').replace(/, ([^,]*)$/,' and $1')+' first.');$(need[0][0]).focus();$(need[0][0]).scrollIntoView({block:'center'});return}
   if(!(num('neck')>0&&num('waist')>0&&(m||num('hip')>0))){ask('Add your photos, or type your '+(m?'neck and waist':'neck, waist and hip')+' sizes.');$('tape').open=true;$('start').scrollIntoView({block:'center'});return}
   calc();if(!R){ask($('rn').textContent);$('start').scrollIntoView({block:'center'});return}
+  $('submit').disabled=true;const ok=await saveScan();$('submit').disabled=false;if(!ok)return;
   goto('result')}
 $('submit').onclick=submit;$('back').onclick=()=>goto(cur=='result'?'scan':cur=='food'?'eat':MODE);$('gear').onclick=()=>goto('settings');$('upd').onclick=()=>{if(proOk())goto('scan')};
 const sv=ls.get('bodyscan-form');if(sv?.f){const old=sv.f.age=='30'&&sv.f.ht=='170'&&sv.f.wt=='70';   /* earlier versions stored example numbers */
@@ -750,6 +752,7 @@ html.lt #fhc line[stroke^="rgba(255,255,255"]{stroke:rgba(16,20,43,.1)}
 html.lt #fhc .tip{background:#10142b;color:#fff}
 html.lt #wdots i{border-color:rgba(47,125,255,.6)}
 html.lt .ta li{background:#f1f3fb;color:var(--ink)}html.lt #tiles small{color:var(--mut)}html.lt #tiles [aria-pressed=true]{background:rgba(76,111,255,.12);box-shadow:0 0 14px rgba(76,111,255,.25)}html.lt #tiles button{background:#fff}
+html.lt #dial{background:radial-gradient(closest-side,#fff 80%,transparent 81%),conic-gradient(var(--amb) calc(var(--p,0)*1%),#e6e9f5 0)}html.lt #dial b{color:#10142b}html.lt #dial small{color:#5b6188}html.lt .donut{background:radial-gradient(closest-side,#fff 73%,transparent 74%),conic-gradient(#ffb020 calc(var(--p,0)*1%),#4c6fff 0)}html.lt .donut.no{background:radial-gradient(closest-side,#fff 73%,transparent 74%),#e6e9f5}html.lt .donut b{color:#10142b}html.lt .donut small{color:#5b6188}
 </style>
 <script>
 (()=>{const R=document.documentElement;function ap(){let lt=false;try{const t=parent!==window&&parent.document.documentElement.getAttribute('data-theme');lt=t?t==='light':matchMedia('(prefers-color-scheme: light)').matches}catch(e){lt=matchMedia('(prefers-color-scheme: light)').matches}R.classList.toggle('lt',lt);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=lt?'#eef1f7':'#0c0f22'}
