@@ -3077,6 +3077,9 @@ function mergeOld(o){const r={ses:0,w:0,food:0,sc:0};const rd=k=>{try{return JSO
     if(F.some(y=>y.d===x.date&&y.n===x.name&&+y.k===k))return;const n=v=>v==null||v===''?null:Math.round(+v*10)/10;
     F.push({id:id++,d:x.date,m:x.meal||'Snack',c:'GL',n:x.name,a:x.qty||'',g:0,k,p:n(x.p)||0,cb:n(x.c)||0,f:n(x.f)||0,sf:n(x.sf),fs:n(x.as),fi:null,salt:null,tf:n(x.tf)});r.food++});
   try{localStorage.setItem('bodyscan-weights',JSON.stringify(W));localStorage.setItem('bodyscan-food',JSON.stringify(F))}catch(e){}
+  const H=rd('bodyscan-hist')||[],fem=S.profile&&S.profile.sex==='f';(o.scans||[]).forEach(x=>{const lo=+x.bfL,hi=+x.bfH,kg=+x.kg;if(!x.date||!(lo>0)||!(kg>25))return;
+    const t=new Date(x.date+'T12:00:00').getTime();if(H.some(y=>Math.abs(+y.t-t)<864e5))return;const bf=Math.round((lo+(hi||lo))/2*10)/10,fat=Math.round(kg*bf)/100,lean=Math.round((kg-fat)*10)/10;
+    H.push({t,bf,mus:Math.round(lean*(fem?.5:.54)*10)/10,fat:Math.round(fat*10)/10,lean,wt:kg,waist:null,how:'photo'});r.bc=(r.bc||0)+1});H.sort((a,b)=>a.t-b.t);try{localStorage.setItem('bodyscan-hist',JSON.stringify(H))}catch(e){}
   S.scans=S.scans||[];(o.scans||[]).forEach(x=>{if(!S.scans.some(y=>y.id===x.id)){S.scans.push(Object.assign({},x));r.sc++}});if(r.sc)touch('sc');
   S.reports=S.reports||[];(o.reports||[]).forEach(x=>{if(!S.reports.some(y=>y.date===x.date))S.reports.push(Object.assign({},x))});
   if(o.exu)S.exu=Object.assign({},o.exu,S.exu||{});
@@ -3311,7 +3314,7 @@ document.addEventListener('click',ev=>{
   if(a==='bkfile'){backupFile();return}
   if(a==='bkpick'){const i=$('#bkf');if(i)i.click();return}
   if(a==='copy'){const txt=JSON.stringify(S);(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Backup copied'),()=>{$('#imp').value=txt;$('#imp').select();toast('Select all and copy')});return}
-  if(a==='restore'){try{let o=JSON.parse($('#imp').value);if(o.v!==2&&S.profile&&(o.sessions||o.food||o.weights)){const r=mergeOld(o);render();toast('Gym Log added: '+r.ses+' workouts, '+r.food+' foods, '+r.w+' weights'+(r.plan?', your weekly plan':''));return}if(o.v!==2)o=importOld(o);if(!o.days)throw 0;
+  if(a==='restore'){try{let o=JSON.parse($('#imp').value);if(o.v!==2&&S.profile&&(o.sessions||o.food||o.weights)){const r=mergeOld(o);render();toast('Gym Log added: '+r.ses+' workouts, '+r.food+' foods, '+r.w+' weights'+(r.bc?', '+r.bc+' body scans':'')+(r.plan?', your weekly plan':''));return}if(o.v!==2)o=importOld(o);if(!o.days)throw 0;
       S=Object.assign({v:2,profile:null,plan:null,tg:null,meU:0,days:{},recent:[]},o);
       if(!S.plan){ob={split:'bro',sport:[],sportName:'Badminton',name:S.profile?S.profile.name:'',age:S.profile&&S.profile.age,height:S.profile&&S.profile.height,weight:S.profile&&S.profile.weight,goal:S.profile&&S.profile.goal};S.profile=null}
       const now=Date.now();S.meU=now;for(const k in S.days){S.days[k].updated=now;dirty.add(k)}if(S.scans&&S.scans.length){S.scU=now;dirty.add('sc')}dirty.add('me');LSsave();flush();render();toast('Restored '+Object.keys(S.days).length+' days')}
