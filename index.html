@@ -970,12 +970,20 @@ async function fbPut(m){if(!db||!uid||typeof db.collection!=='function')throw ne
 async function fbFlush(){const q=fbQ();if(!q.length)return;const left=[];for(const m of q){try{await fbPut(m)}catch(e){left.push(m)}}fbQset(left);if(left.length<q.length&&tab==='me')render()}
 const VAPID='BJTlz796sGrkFLtyy4EEd3-lLPZ9PmPAkrOFk6wMxRXAlsIICVt8H1PVLMJRfZW_2TlAGyjeFHYiQPnndruI7CM';
 var ntfBusy=0,ntfErr='';
-const ntfOK=()=>'Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window;
-const ntfPerm=()=>ntfOK()?Notification.permission:'unsupported';
+const isNat=()=>!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),natPush=()=>isNat()&&Capacitor.Plugins&&Capacitor.Plugins.PushNotifications;
+var natPerm='default';
+async function natPermRefresh(){const P=natPush();if(!P)return natPerm;try{const r=await P.checkPermissions();natPerm=r.receive==='granted'?'granted':r.receive==='denied'?'denied':'default'}catch(e){}return natPerm}
+const ntfOK=()=>isNat()?!!natPush():('Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window);
+const ntfPerm=()=>!ntfOK()?'unsupported':isNat()?natPerm:Notification.permission;
 const ntfOn=()=>{try{return localStorage.getItem('gl_ntf')==='1'}catch(e){return false}};
 const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent),isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 async function ntfToken(){const cu=(window.firebase&&firebase.auth&&firebase.auth().currentUser)||fbUser;if(!cu)throw new Error('Sign in with Google first');
   const fdb=db||(firebase.firestore&&firebase.firestore()),fid=uid||cu.uid;if(!fdb)throw new Error('Not connected to your account yet. Wait a few seconds and try again');
+  if(isNat()){const P=natPush();if(!P)throw new Error('Notifications not available in this app version');
+    const tok=await new Promise((ok,no)=>{let h1,h2;const done=(f,v)=>{try{h1&&h1.remove();h2&&h2.remove()}catch(e){}f(v)};
+      Promise.all([P.addListener('registration',t=>done(ok,t.value)),P.addListener('registrationError',e=>done(no,new Error(e.error||'register failed')))]).then(([a,b])=>{h1=a;h2=b;P.register()});setTimeout(()=>no(new Error('timeout')),20000)});
+    await fdb.collection('data/users/'+fid).doc('fcm').set({tok:{[tok]:{t:Date.now(),ua:'android-app '+navigator.userAgent.slice(0,140),app:1}},email:cu.email||'',name:cu.displayName||''},{merge:true});
+    try{localStorage.setItem('gl_ntf','1');localStorage.setItem('gl_ntft',tok)}catch(e){}return tok}
   if(window.firebase&&!firebase.messaging){try{await loadJS('https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js')}catch(e){}}
   if(!window.firebase||!firebase.messaging)throw new Error('Could not load the notification service. Check your internet and try again');
   try{if(firebase.messaging.isSupported&&!(await firebase.messaging.isSupported()))throw new Error('This browser does not support push notifications')}catch(e){if(/support/.test(e.message))throw e}
@@ -988,30 +996,33 @@ async function ntfEnable(){
   if(!ntfOK()){ntfErr=isIOS()&&!isStandalone()?'On iPhone: tap Share → Add to Home Screen, then open PUSH from the Home Screen icon.':'This browser can\'t show notifications. Use Chrome.';toast(ntfErr);render();return}
   if(!(fbUser||(window.firebase&&firebase.auth&&firebase.auth().currentUser))){ntfErr='Sign in with Google first (top of this page), then tap again.';toast(ntfErr);render();return}
   ntfBusy=1;render();
-  try{const p=await Notification.requestPermission();if(p!=='granted'){ntfErr=p==='denied'?'Notifications are blocked. Tap the lock icon next to the address (or App info → Notifications) and allow them.':'You didn\'t allow notifications. Tap again and choose Allow.';return}
-    await ntfToken();const reg=await navigator.serviceWorker.ready;reg.showNotification('PUSH',{body:'Notifications are on 💪',icon:'icon-192.png',badge:'icon-192.png',tag:'push-on'});toast('Notifications on')}
+  try{let p;if(isNat()){const r=await natPush().requestPermissions();natPerm=p=r.receive==='granted'?'granted':r.receive==='denied'?'denied':'default'}else p=await Notification.requestPermission();
+    if(p!=='granted'){ntfErr=p==='denied'?(isNat()?'Notifications are blocked. Open phone Settings → Apps → PUSH → Notifications and allow them.':'Notifications are blocked. Tap the lock icon next to the address (or App info → Notifications) and allow them.'):'You didn\'t allow notifications. Tap again and choose Allow.';return}
+    await ntfToken();if(!isNat()){const reg=await navigator.serviceWorker.ready;reg.showNotification('PUSH',{body:'Notifications are on 💪',icon:'icon-192.png',badge:'icon-192.png',tag:'push-on'})}toast('Notifications on')}
   catch(e){ntfErr='Could not turn on: '+(e.code?e.code+' – ':'')+(e.message||e);toast(ntfErr)}finally{ntfBusy=0;render()}}
 async function ntfDisable(){ntfBusy=1;render();
   try{let tok=null;try{tok=localStorage.getItem('gl_ntft')}catch(e){}
-    if(window.firebase&&firebase.messaging){try{await firebase.messaging().deleteToken()}catch(e){}}
+    if(isNat()){try{await natPush().unregister()}catch(e){}}else if(window.firebase&&firebase.messaging){try{await firebase.messaging().deleteToken()}catch(e){}}
     const cu=window.firebase&&firebase.auth&&firebase.auth().currentUser,fdb=db||(cu&&firebase.firestore()),fid=uid||(cu&&cu.uid);
     if(tok&&fdb&&fid)await fdb.collection('data/users/'+fid).doc('fcm').set({tok:{[tok]:firebase.firestore.FieldValue.delete()}},{merge:true});
     try{localStorage.removeItem('gl_ntf');localStorage.removeItem('gl_ntft')}catch(e){}toast('Notifications off')}
   catch(e){toast('Could not turn off: '+(e.code||e.message))}finally{ntfBusy=0;render()}}
 var ntfAsk=0;
-function ntfMaybeAsk(){try{
+var ntfLast=0;
+async function ntfMaybeAsk(){try{
   if(ntfAsk||!fbUser||!ntfOK()||document.hidden)return;if(coachQ||!cSeen().tour){setTimeout(ntfMaybeAsk,8000);return}
+  if(isNat())await natPermRefresh();
   const perm=ntfPerm();
-  if(perm==='granted'){if(!ntfOn())ntfToken().catch(()=>{});return}
-  if(perm!=='default')return;
-  const last=+(localStorage.getItem('gl_ntfask')||0);if(Date.now()-last<3*864e5)return;
-  if(!hasTerms()||needLogin()||!S.profile||!S.plan||pk||addSh||payOpen||spSh||exInfo||msSh||balSh||phCns||aiAsk||delSh)return;
-  ntfAsk=1;render()}catch(e){}}
+  if(perm==='granted'&&ntfOn())return;
+  if(Date.now()-ntfLast<10*6e4)return;
+  if(!hasTerms()||needLogin()||!S.profile||!S.plan||pk||addSh||payOpen||spSh||exInfo||msSh||balSh||phCns||aiAsk||delSh){setTimeout(ntfMaybeAsk,8000);return}
+  ntfLast=Date.now();ntfAsk=perm==='denied'?2:1;render()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(ntfMaybeAsk,1500)});
 function vNtfAsk(){if(!ntfAsk)return '';
   return '<div class="shbg" data-act="ntflater"></div><div class="sheet" role="dialog" aria-label="Turn on notifications" style="text-align:center"><div class="grab"></div>'+
    '<div style="font-size:46px;margin:10px 0 4px">🔔</div><h2 style="margin:0 0 6px">Stay on track</h2>'+
-   '<div class="mut" style="margin:0 auto 14px;max-width:320px">Turn on notifications for workout reminders, new features and tips from PUSH. No spam — you can turn them off anytime in Me.</div>'+
-   '<button class="pri" style="width:100%" data-act="ntfaskon">Turn on notifications</button>'+
+   '<div class="mut" style="margin:0 auto 14px;max-width:320px">'+(ntfAsk===2?(isNat()?'Notifications are blocked for PUSH. Open phone <b>Settings → Apps → PUSH → Notifications</b> and turn them on.':'Notifications are blocked. Tap the <b>lock icon</b> next to the address → Permissions → Notifications → Allow.'):'Turn on notifications for workout reminders, new features and tips from PUSH. No spam — you can turn them off anytime in Me.')+'</div>'+
+   (ntfAsk===2?'<button class="pri" style="width:100%" data-act="ntfrecheck">I turned them on</button>':'<button class="pri" style="width:100%" data-act="ntfaskon">Turn on notifications</button>')+
    '<button class="ghost" style="width:100%;margin-top:8px" data-act="ntflater">Not now</button></div>';}
 function vNtf(){
   const ok=ntfOK(),perm=ntfPerm(),on=ok&&ntfOn()&&perm==='granted';
@@ -1044,8 +1055,30 @@ async function loadFB(){const b='https://www.gstatic.com/firebasejs/10.14.1/';aw
     render()});
   render();
 }catch(e){}})();
+const NAT=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+const NP=n=>NAT&&Capacitor.Plugins&&Capacitor.Plugins[n];
+async function natSignIn(){const P=NP('FirebaseAuthentication');if(!P)return false;
+  try{const r=await P.signInWithGoogle({skipNativeAuth:true});const t=r&&r.credential&&r.credential.idToken;
+    if(!t){toast('Sign-in failed: no token');return true}
+    await firebase.auth().signInWithCredential(firebase.auth.GoogleAuthProvider.credential(t))}
+  catch(e){const m=(e&&(e.code||e.message))||'';if(!/cancel/i.test(m))toast('Sign-in failed: '+m)}
+  return true}
+if(NAT){
+  document.documentElement.classList.add('native');
+  document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.href;
+    if(a.target==='_blank'||!/^https:\/\/loepardon\.github\.io\/gymlog\//.test(u)){if(/^(https?:|mailto:|tel:|whatsapp:)/.test(u)){e.preventDefault();
+      const B=NP('Browser');/^https?:/.test(u)&&B?B.open({url:u}):location.href=u}}},true);
+  const A=NP('App');if(A)A.addListener('backButton',()=>{
+    const c=[...document.querySelectorAll('[data-act$="close"]')].filter(x=>x.offsetParent!==null).pop();
+    if(c){c.click();return}
+    if(tab!=='today'){location.hash='#today';return}
+    A.minimizeApp()});
+  const SB=NP('StatusBar');if(SB){const dk=()=>matchMedia('(prefers-color-scheme: dark)').matches;
+    const st=()=>{try{SB.setStyle({style:dk()?'DARK':'LIGHT'});SB.setBackgroundColor({color:dk()?'#0c0f22':'#eef1f7'})}catch(e){}};st();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',st)}
+}
 async function gSignIn(){
   if(!window.firebase||!fbOK){toast(navigator.onLine?'Sign-in is loading, try again':'Connect to the internet to sign in');return}
+  if(NAT&&await natSignIn())return;
   const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
   try{await firebase.auth().signInWithPopup(p)}
   catch(e){const c=e.code||'';
@@ -1055,7 +1088,7 @@ async function gSignIn(){
 const GBTN='<button class="gbtn" data-act="gsign"><svg viewBox="0 0 48 48" width="20" height="20"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>';
 const wasSigned=()=>{try{return localStorage.getItem('gl_signed')==='1'}catch(e){return false}};
 const LIVE_HOST=/(^|\.)github\.io$/.test(location.hostname);
-function needLogin(){return LIVE_HOST&&!!FBCFG.apiKey&&!fbUser&&!S.noLogin&&!wasSigned()}
+function needLogin(){return LIVE_HOST&&!!FBCFG.apiKey&&!fbUser&&!wasSigned()}
 /* ---------- consent & privacy ---------- */
 const TERMS_V=2,PHOTO_V=1;
 const hasTerms=()=>!!(S.consent&&S.consent.terms&&S.consent.terms.v>=TERMS_V);
@@ -1135,7 +1168,7 @@ function alertOnce(m){try{toast(m)}catch(e){}}
 function vLogin(){
   return '<div class="lg"><div class="lgh"><img src="img/w/push.jpg" alt=""><div class="lgs"></div><div class="lgt"><img class="lglogo" src="img/ui/logo.webp" alt="PUSH"><p>Train · Eat · Track · Level up</p></div></div>'+
   '<div class="lgb"><ul><li>🏋️ Log every set and beat your last workout</li><li>🍽️ Track calories, protein, fat and sugar</li><li>⚖️ Weight and weekly progress photos</li><li>☁️ Saved to your Google account, on any phone</li></ul>'+
-  GBTN+'<button class="ghost lgskip" data-act="skiplogin">Continue without signing in</button>'+
+  GBTN+(ob.demo?'<button class="ghost lgskip" data-act="skiplogin">Continue without signing in</button>':'')+
   '<p class="mut lgn">We only use your Google name and email to save your data. Nobody else can see it.</p></div></div>';
 }
 function vAcct(){
@@ -3309,7 +3342,7 @@ document.addEventListener('click',ev=>{
   if(a==='delclose'){if(!delBusy){delSh=0;render()}return}
   if(a==='delgo'){const v=($('#delc')||{}).value||'';if(v.trim().toUpperCase()!=='DELETE'){delErr='Type DELETE to confirm.';render();return}delAccount();return}
   if(a==='skiplogin'){if(ob.demo){ob.stage='';render();return}S.noLogin=1;LSsave();render();return}
-  if(a==='gout'){firebase.auth().signOut().then(()=>{S.noLogin=0;LSsave();tab='today';render();toast('Signed out. Your data stays on this phone.')});return}
+  if(a==='gout'){firebase.auth().signOut().then(()=>{try{NP('FirebaseAuthentication')&&NP('FirebaseAuthentication').signOut()}catch(e){}S.noLogin=0;LSsave();tab='today';render();toast('Signed out. Your data stays on this phone.')});return}
   if(a==='histmore'){histN+=10;render();return}
   if(a==='bkfile'){backupFile();return}
   if(a==='bkpick'){const i=$('#bkf');if(i)i.click();return}
@@ -3331,6 +3364,7 @@ document.addEventListener('click',ev=>{
     t.on=true;if(up)t.lvl++;skIn[id]=['','',''];touch(d);touch('me');render();
     toast(up?(t.lvl<K.steps.length?'Level up! 🔓 '+K.steps[t.lvl][0]+' unlocked · +100 XP':'🏆 '+K.n+' mastered! +100 XP'):'Practice logged · +10 XP · '+Math.max(0,3-reps.filter(x=>x>=st[3]).length)+' more set'+(3-reps.filter(x=>x>=st[3]).length===1?'':'s')+' to hit '+st[3]);return}
   if(a==='ntfaskon'){ntfAsk=0;try{localStorage.setItem('gl_ntfask',String(Date.now()))}catch(e){}ntfEnable();return}
+  if(a==='ntfrecheck'){ntfAsk=0;(isNat()?natPermRefresh():Promise.resolve()).then(()=>{if(ntfPerm()==='granted')ntfEnable();else{toast('Still blocked — allow notifications in settings');render()}});return}
   if(a==='ntflater'){ntfAsk=0;try{localStorage.setItem('gl_ntfask',String(Date.now()))}catch(e){}render();return}
   if(a==='ntfon'){ntfEnable();return}
   if(a==='ntfoff'){ntfDisable();return}
